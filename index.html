@@ -1,0 +1,1619 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Inspeção de Segurança · Minalba Brasil</title>
+<meta name="theme-color" content="#2B2A91">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Inspeção SST">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Sans+Condensed:wght@500;600;700&family=IBM+Plex+Mono:wght@500&display=swap">
+<style>
+:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+body{margin:0}img{max-width:100%}[hidden]{display:none!important}
+/* Layout: ficha de campo em coluna única (celular primeiro); relatório como folha de papel à parte. Cor de marca: azul Minalba. */
+:root{
+  --bg:#EEF0F6; --surface:#FFFFFF; --surface2:#E4E8F2; --ink:#14192E; --muted:#555D78; --line:#CBD0E0;
+  --accent:#2B2A91; --accent-ink:#FFFFFF; --focus:#2B2A91;
+  --nc:#B93A0B; --nc-bg:#FCE9DC; --ok:#1B7048; --na:#555D78; --on-s:#FFFFFF;
+  --r-baixo:#2F7D59; --r-medio:#9A6A0A; --r-alto:#C2410C; --r-critico:#A61B1B; --on-r:#FFFFFF;
+  --p-paper:#FFFFFF; --p-ink:#14192E; --p-muted:#555D78; --p-line:#CBD0E0; --p-tint:#F1F3F9; --p-accent:#2B2A91;
+  --p-baixo:#2F7D59; --p-medio:#9A6A0A; --p-alto:#C2410C; --p-critico:#A61B1B;
+  --f-body:"IBM Plex Sans",system-ui,sans-serif;
+  --f-head:"IBM Plex Sans Condensed","IBM Plex Sans",system-ui,sans-serif;
+  --f-mono:"IBM Plex Mono",ui-monospace,monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0E1120; --surface:#171B30; --surface2:#222740; --ink:#E7EAF5; --muted:#A2A9C4; --line:#2E3454;
+    --accent:#9CA3FF; --accent-ink:#0E1120; --focus:#9CA3FF;
+    --nc:#FB923C; --nc-bg:#33231A; --ok:#5FCB93; --na:#A2A9C4; --on-s:#0E1120;
+    --r-baixo:#5CCB95; --r-medio:#E8B04A; --r-alto:#FB923C; --r-critico:#FF7A7A; --on-r:#0E1120;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0E1120; --surface:#171B30; --surface2:#222740; --ink:#E7EAF5; --muted:#A2A9C4; --line:#2E3454;
+  --accent:#9CA3FF; --accent-ink:#0E1120; --focus:#9CA3FF;
+  --nc:#FB923C; --nc-bg:#33231A; --ok:#5FCB93; --na:#A2A9C4; --on-s:#0E1120;
+  --r-baixo:#5CCB95; --r-medio:#E8B04A; --r-alto:#FB923C; --r-critico:#FF7A7A; --on-r:#0E1120;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.5}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--surface)}
+.wrap{max-width:900px;margin-inline:auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+main.wrap{padding-block:20px 56px}
+h2,h3,p{margin:0}
+a{color:var(--accent)}
+.sr{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden;pointer-events:none}
+
+/* Cabeçalho */
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--surface);border-bottom:1px solid var(--line)}
+.top-in{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding-block:10px}
+.brand{display:flex;align-items:center;gap:12px;min-width:0}
+.logo-chip{background:#fff;border:1px solid var(--line);border-radius:8px;padding:3px 8px;display:flex;align-items:center;flex:none}
+.logo-chip img{height:30px;width:auto;display:block}
+.brand b{display:block;font-family:var(--f-head);font-weight:700;font-size:17px;line-height:1.1}
+.brand small{display:block;color:var(--muted);font-size:12px}
+.tabs{display:flex;gap:4px}
+.tabs a{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 14px;border-radius:8px;text-decoration:none;color:var(--muted);font:600 14px var(--f-body)}
+.tabs a[aria-current="page"]{background:var(--surface2);color:var(--ink)}
+.tabs .badge{font-family:var(--f-mono);font-size:12px;background:var(--nc);color:var(--on-s);border-radius:99px;padding:0 7px;min-width:20px;text-align:center}
+.tabs .badge:empty{display:none}
+.prog{display:flex;align-items:center;justify-content:space-between;gap:10px;padding-block:6px;font-size:13px;color:var(--muted)}
+.prog .pill{font-family:var(--f-mono);font-size:12px;color:var(--nc);font-weight:500}
+.bar{height:3px;background:var(--line)}
+.bar i{display:block;height:100%;width:0;background:var(--accent);transition:width .2s}
+
+/* Blocos */
+.stack{display:grid;grid-template-columns:minmax(0,1fr);gap:20px}
+.stack>*{min-width:0}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:16px}
+.card-h{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:12px;flex-wrap:wrap}
+.card-h h2{font-family:var(--f-head);font-weight:700;font-size:19px;letter-spacing:-.005em}
+.card-h .hint{color:var(--muted);font-size:13px}
+.banner{background:var(--surface2);border:1px dashed var(--muted);border-radius:10px;padding:14px 16px;display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.banner p{flex:1 1 260px;font-size:14px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),1fr));gap:12px}
+.f{display:flex;flex-direction:column;gap:4px;min-width:0}
+.f>label,.lbl{font-family:var(--f-head);font-weight:600;font-size:12px;letter-spacing:.07em;text-transform:uppercase;color:var(--muted)}
+input,select,textarea{font:inherit;font-size:16px;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:10px 12px;width:100%;min-height:44px}
+textarea{resize:vertical;min-height:84px}
+input:focus-visible,select:focus-visible,textarea:focus-visible,.btn:focus-visible,.s:focus-visible,.rk:focus-visible,.chip:focus-visible,.tabs a:focus-visible,.th button:focus-visible,label.btn:focus-within{outline:3px solid var(--focus);outline-offset:2px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--accent);background:var(--accent);color:var(--accent-ink);font:600 15px var(--f-body);cursor:pointer;text-decoration:none;position:relative}
+.btn.ghost{background:transparent;color:var(--accent);border-color:var(--line)}
+.btn.sm{min-height:40px;padding:0 12px;font-size:14px}
+.btn.danger{background:var(--nc);border-color:var(--nc);color:var(--on-s)}
+.empty{color:var(--muted);font-size:14px}
+
+/* Lideranças */
+.leader{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr));gap:10px;padding:14px 0;border-top:1px solid var(--line);align-items:end}
+.leader:first-child{border-top:0;padding-top:0}
+.leader .btn{justify-self:start}
+.leader .wide{grid-column:1/-1}
+
+/* Checklist */
+.cat{padding:0;overflow:hidden}
+.grp{font-family:var(--f-head);font-weight:700;font-size:14px;letter-spacing:.09em;text-transform:uppercase;color:var(--accent);margin:8px 0 -6px}
+.cat-h{display:flex;align-items:center;gap:10px;padding:12px 16px;background:var(--surface2);flex-wrap:wrap}
+.cat-h h3{font-family:var(--f-head);font-weight:700;font-size:16px;flex:1 1 auto}
+.nr{font-family:var(--f-mono);font-size:12px;border:1px solid var(--muted);border-radius:4px;padding:0 6px;color:var(--muted)}
+.cat-count{font-family:var(--f-mono);font-size:12px;color:var(--muted)}
+.item{display:grid;gap:10px;padding:14px 16px;border-top:1px solid var(--line)}
+.cat-h+.item{border-top:0}
+.it-text{font-size:15px}
+.it-head{display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap}
+.it-head .grow{flex:1 1 220px}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.s,.rk{min-height:44px;padding:0 8px;border-radius:8px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font:600 14px var(--f-body);cursor:pointer}
+.s[aria-pressed="true"]{color:var(--on-s)}
+.s-C[aria-pressed="true"]{background:var(--ok);border-color:var(--ok)}
+.s-NC[aria-pressed="true"]{background:var(--nc);border-color:var(--nc)}
+.s-NA[aria-pressed="true"]{background:var(--na);border-color:var(--na)}
+.risk{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.rk[aria-pressed="true"]{color:var(--on-r)}
+.rk-baixo[aria-pressed="true"]{background:var(--r-baixo);border-color:var(--r-baixo)}
+.rk-medio[aria-pressed="true"]{background:var(--r-medio);border-color:var(--r-medio)}
+.rk-alto[aria-pressed="true"]{background:var(--r-alto);border-color:var(--r-alto)}
+.rk-critico[aria-pressed="true"]{background:var(--r-critico);border-color:var(--r-critico)}
+.nc{display:grid;gap:12px;background:var(--nc-bg);border-radius:8px;padding:14px}
+.ph-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.ph-btns{display:flex;gap:8px;flex-wrap:wrap}
+.thumbs{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px}
+.thumbs:empty::after{content:"Nenhuma foto ainda. Registre a evidência antes de seguir.";color:var(--muted);font-size:13px;grid-column:1/-1}
+.th{position:relative;margin:0;aspect-ratio:4/3;max-width:100%}
+.th img{width:100%;height:100%;object-fit:cover;border-radius:6px;display:block;border:1px solid var(--line)}
+.th button{position:absolute;top:4px;right:4px;width:36px;height:36px;border-radius:50%;border:0;background:rgba(0,0,0,.7);color:#fff;font-size:20px;line-height:1;cursor:pointer}
+.cta{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+
+/* Chips (módulos e destinatários) */
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 14px;border-radius:99px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font:600 14px var(--f-body);cursor:pointer}
+.chip .n{font-family:var(--f-mono);font-size:12px;color:var(--muted)}
+.chip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.chip[aria-pressed="true"] .n{color:inherit}
+
+/* Relatório (tela) */
+.actions{display:flex;gap:8px;flex-wrap:wrap}
+.dest{font-size:14px;color:var(--muted);display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.dest code{font-family:var(--f-mono);font-size:13px;color:var(--ink);user-select:all;word-break:break-all}
+.notes{display:grid;gap:8px}
+.note{background:var(--nc-bg);color:var(--ink);border-radius:8px;padding:10px 14px;font-size:14px}
+.sheet{background:var(--p-paper);color:var(--p-ink);border:1px solid var(--line);border-radius:6px;padding:20px;overflow-wrap:anywhere}
+#fallback textarea{min-height:140px;font-family:var(--f-mono);font-size:13px}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:8px;font-size:14px;z-index:40;max-width:min(92vw,420px);text-align:center}
+@media (min-width:640px){
+  .item{grid-template-columns:1fr auto;align-items:center}
+  .item .nc,.item .it-head.full{grid-column:1/-1}
+  .seg{width:330px}
+  .sheet{padding:32px}
+}
+details.card>summary{cursor:pointer;display:flex;gap:10px;justify-content:space-between;align-items:baseline;flex-wrap:wrap;list-style:none;min-height:28px}
+details.card>summary::-webkit-details-marker{display:none}
+details.card>summary b{font-family:var(--f-head);font-weight:700;font-size:19px}
+details.card>summary .hint{color:var(--muted);font-size:13px}
+details.card>summary:focus-visible{outline:3px solid var(--focus);outline-offset:4px;border-radius:4px}
+body.v-inicio::before{background:#2B2A91}
+body.v-liderancas .prog,body.v-liderancas .bar,body.v-historico .prog,body.v-historico .bar,body.v-acoes .prog,body.v-acoes .bar,body.v-painel .prog,body.v-painel .bar,body.v-config .prog,body.v-config .bar{display:none}
+#v-inspecao.only-leaders>*:not(#leadBox):not(#leadBack){display:none}
+#leadBack{display:none}
+#v-inspecao.only-leaders>#leadBack{display:flex}
+.cover{--cover:#2B2A91;--cover2:#1B1A6E}
+.cover-hero{border-radius:0 0 28px 28px;background:radial-gradient(120% 90% at 85% 0%,#4543C4 0%,transparent 55%),linear-gradient(165deg,var(--cover),var(--cover2));color:#fff;margin-top:calc(-1 * env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + 24px);padding-bottom:28px;overflow:hidden}
+.cover-in{max-width:560px;display:grid;gap:6px;justify-items:start}
+.cover-logo{background:#fff;border-radius:12px;padding:8px 14px;display:inline-flex}
+.cover-logo img{height:44px;width:auto;display:block}
+.cover-art{width:100%;max-width:340px;height:auto;margin:14px auto 4px;display:block}
+.cover-kicker{font-family:var(--f-head);font-weight:600;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:#C9CBF5;margin:6px 0 0}
+.cover-in h1{font-family:var(--f-head);font-weight:700;font-size:34px;line-height:1.08;letter-spacing:-.01em;margin:0;text-wrap:balance}
+.cover-sub{color:#E3E4FA;font-size:15px;max-width:44ch;margin:4px 0 0}
+.cover-actions{max-width:560px;display:grid;gap:12px;padding-block:22px 40px;margin-top:-6px}
+.cover-q{font-family:var(--f-head);font-weight:600;font-size:13px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted)}
+.cover-actions{gap:14px}
+.cover-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.tile{--c:var(--accent);display:grid;grid-template-columns:auto 1fr;gap:14px;align-items:center;text-align:left;width:100%;min-height:76px;padding:14px 16px;border-radius:20px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font:inherit;cursor:pointer;box-shadow:0 1px 2px rgba(20,25,46,.06),0 6px 16px -10px rgba(20,25,46,.25);transition:transform .12s ease,box-shadow .12s ease}
+.tile:active{transform:scale(.98)}
+@media (hover:hover){.tile:hover{transform:translateY(-2px);box-shadow:0 2px 4px rgba(20,25,46,.08),0 12px 22px -12px rgba(20,25,46,.35)}}
+.tile:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.tile b{display:block;font-family:var(--f-head);font-weight:700;font-size:17px;line-height:1.2}
+.tile small{display:block;color:var(--muted);font-size:12.5px;line-height:1.35;margin-top:3px}
+.tile .ic{width:48px;height:48px;border-radius:16px;background:color-mix(in srgb,var(--c) 15%,transparent);color:var(--c);display:grid;place-items:center}
+.tile .ic svg{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.cover-grid .tile{grid-template-columns:1fr;gap:12px;align-content:start;align-items:start;min-height:138px;padding:16px}
+.cover-grid .tile.wide{grid-column:1/-1;grid-template-columns:auto 1fr;align-items:center;min-height:76px}
+.tile.wide small{max-width:none}
+.tile.c-blue{--c:#2B6FD6}.tile.c-violet{--c:#6B4FD3}.tile.c-orange{--c:#D2640E}.tile.c-green{--c:#1E8A4C}.tile.c-teal{--c:#0E8FA0}.tile.c-gray{--c:#5E6678}
+.tile.cont{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 7%,var(--surface))}
+.tile.primary{color:var(--accent-ink);padding:18px 18px;min-height:96px;border-radius:22px;background:linear-gradient(160deg,var(--accent),color-mix(in srgb,var(--accent) 70%,#000));border-color:transparent;box-shadow:0 10px 24px -12px color-mix(in srgb,var(--accent) 80%,#000)}
+.tile.primary b{font-size:20px}
+.tile.primary small{color:inherit;opacity:.85}
+.tile.primary .ic{background:rgba(255,255,255,.2);color:inherit;width:54px;height:54px;border-radius:18px}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .tile.primary .ic{background:rgba(0,0,0,.14)}}
+:root[data-theme="dark"] .tile.primary .ic{background:rgba(0,0,0,.14)}
+#v-inspecao.only-leaders>#refCard,#v-inspecao.only-leaders>#cardSign{display:none}
+.tabs{overflow-x:auto;max-width:100%;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tabs a{flex:none}
+.tile.alert{border-color:var(--nc)}
+.tile.alert small{color:var(--nc);font-weight:600}
+.sgbox{display:grid;gap:6px;justify-items:start}
+.sgc{width:100%;height:130px;border:1px dashed var(--line);border-radius:10px;background:#fff;touch-action:none;display:block}
+.plan{gap:8px;display:grid}
+.pl-desc{margin:0;font-size:14px}
+.pr{flex:none;font:600 12px var(--f-body);padding:3px 10px;border-radius:99px;color:var(--on-r)}
+.pr-baixo{background:var(--r-baixo)}.pr-medio{background:var(--r-medio)}.pr-alto{background:var(--r-alto)}.pr-critico{background:var(--r-critico)}
+.late{color:var(--nc)}
+.kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.kpi{border:1px solid var(--line);border-radius:10px;padding:10px 12px;display:grid;gap:2px}
+.kpi b{font:700 28px var(--f-head);line-height:1}
+.kpi span{font-size:12px;color:var(--muted)}
+.kpi b i{font-style:normal}
+.hb{display:grid;gap:8px}
+.hb h3{font:700 15px var(--f-head);margin:0}
+.hbr{display:grid;grid-template-columns:minmax(0,38%) 1fr auto;gap:8px;align-items:center;font-size:13px}
+.hbr>span:first-child{overflow-wrap:anywhere}
+.hbt{height:12px;border-radius:6px;background:var(--surface2);overflow:hidden}
+.hbt i{display:block;height:100%;background:var(--accent);border-radius:6px}
+.hbr b{font-family:var(--f-mono);font-size:12px}
+.cfgrow{display:grid;grid-template-columns:auto 1fr;gap:10px;align-items:start}
+.cfgon input{width:24px;height:24px;margin-top:8px}
+.cfgrow textarea{width:100%;box-sizing:border-box}
+.tagnew{grid-column:2;font-size:11px;color:var(--accent);font-weight:600}
+.cover-ver{text-align:center;color:var(--muted);font-size:12px;margin:6px 0 0}
+#relBar{display:none}
+.prev{background:var(--nc-bg);color:var(--ink);border-left:4px solid var(--nc);border-radius:8px;padding:10px 12px;font-size:13px;line-height:1.45;margin:2px 0 10px}
+.reflist{display:grid;gap:8px}
+.refrow{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line)}
+.refrow:first-child{border-top:0}
+.refrow>div{display:grid;gap:2px;min-width:0}
+.refrow span:not(.rs){font-size:12px;color:var(--muted)}
+.rs{flex:none;font:600 12px var(--f-body);padding:4px 10px;border-radius:99px;background:var(--surface2);color:var(--ink)}
+.rs-ok{background:var(--ok);color:var(--on-s)}
+.rs-persiste{background:var(--nc);color:var(--on-s)}
+.h-help,.h-empty{color:var(--muted);font-size:14px;margin:0}
+.hlist{display:grid;gap:10px}
+.hitem{border:1px solid var(--line);border-radius:10px;padding:12px 14px;display:grid;gap:4px;background:var(--surface)}
+.h-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.h-top b{font-family:var(--f-head);font-size:17px;line-height:1.2;min-width:0;overflow-wrap:anywhere}
+.h-st{flex:none;font:600 12px var(--f-body);padding:3px 9px;border-radius:99px;background:var(--surface2);color:var(--muted)}
+.h-st.done{background:var(--ok);color:var(--on-s)}
+.h-meta{margin:0;font-size:13px;color:var(--muted)}
+.h-nc{color:var(--nc);font-family:var(--f-mono)}
+.h-act{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+#relBar{display:none}
+#relPanel.collapsed>*{display:none}
+#relPanel.collapsed>#relBar{display:flex}
+@media print{
+  body{background:#fff}
+  body::before{display:none}
+  .top,#relPanel,#v-inspecao,.toast{display:none!important}
+  .wrap,main.wrap{max-width:none;padding:0}
+  .sheet{border:0;padding:0}
+  .rep-nc,.rep-plan tr{break-inside:avoid}
+}
+@media (prefers-reduced-motion:reduce){.bar i{transition:none}}
+</style>
+</head>
+<body>
+<section id="v-inicio" class="cover" aria-labelledby="coverTitle">
+  <div class="cover-hero">
+    <div class="wrap cover-in">
+      <span class="cover-logo"><img id="coverLogo" alt="Minalba Brasil" width="150" height="57"></span>
+      <svg class="cover-art" viewBox="0 0 360 200" role="img" aria-label="Escudo com marca de verificação">
+        <g fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round">
+          <g opacity=".2" stroke-width="2"><circle cx="180" cy="100" r="92"/><circle cx="180" cy="100" r="68"/></g>
+          <path d="M180 28 L238 50 V102 C238 138 214 162 180 176 C146 162 122 138 122 102 V50 Z" stroke-width="5" fill="#fff" fill-opacity=".1"/>
+          <path d="M154 102 l19 19 l35 -40" stroke-width="9"/>
+        </g>
+        <g fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round">
+          <path opacity=".35" d="M0 184 q30 -14 60 0 t60 0 t60 0 t60 0 t60 0 t60 0"/>
+          <path opacity=".2" d="M0 196 q30 -14 60 0 t60 0 t60 0 t60 0 t60 0 t60 0"/>
+        </g>
+      </svg>
+      <p class="cover-kicker">Segurança do Trabalho · Filial Belém</p>
+      <h1 id="coverTitle">Inspeção de Segurança</h1>
+      <p class="cover-sub">Registre as não conformidades com fotos e gere o relatório técnico com plano de ação para cada liderança.</p>
+    </div>
+  </div>
+  <div class="wrap cover-actions">
+    <p class="cover-q">O que você quer fazer?</p>
+    <button type="button" class="tile primary" id="actNew"><span class="ic"><svg viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4h6v3H9z"/><path d="M12 11v6M9 14h6"/></svg></span><span><b>Nova inspeção</b><small>Escolher o tipo e o objeto e iniciar o checklist</small></span></button>
+    <div id="newConfirm" class="note" hidden role="alert">
+      <p>Já existe uma inspeção em andamento. Começar uma nova apaga a atual (as lideranças e os dados do responsável são mantidos).</p>
+      <div class="actions" style="margin-top:10px"><button type="button" class="btn danger sm" id="btnNewYes">Começar nova</button><button type="button" class="btn ghost sm" id="btnNewNo">Cancelar</button></div>
+    </div>
+    <button type="button" class="tile cont" id="actContinue" hidden><span class="ic"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span><span><b>Continuar inspeção em andamento</b><small id="contInfo"></small></span></button>
+    <div class="cover-grid" id="coverGrid">
+    <button type="button" class="tile c-blue" id="actReport" hidden><span class="ic"><svg viewBox="0 0 24 24"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M10 13h6M10 17h6"/></svg></span><span><b>Relatório da inspeção</b><small id="repInfo"></small></span></button>
+    <button type="button" class="tile c-violet" id="actHist"><span class="ic"><svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/><path d="M12 8v5l3 2"/></svg></span><span><b>Histórico de inspeções</b><small id="histInfo"></small></span></button>
+    <button type="button" class="tile c-orange" id="actAco"><span class="ic"><svg viewBox="0 0 24 24"><path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h9"/></svg></span><span><b>Ações corretivas</b><small id="acoInfo"></small></span></button>
+    <button type="button" class="tile c-green" id="actPai"><span class="ic"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></span><span><b>Painel de indicadores</b><small>Risco, áreas, lideranças e conformidade ao longo do tempo</small></span></button>
+    <button type="button" class="tile c-teal" id="actLeaders"><span class="ic"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><path d="M16 5a3 3 0 0 1 0 6M18 20c0-2.5-1-4.5-2.5-5.5"/></svg></span><span><b>Lideranças e contatos</b><small>E-mail e WhatsApp de quem recebe os relatórios</small></span></button>
+    <button type="button" class="tile c-gray" id="actCfg"><span class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></span><span><b>Backup e ajustes</b><small>Exportar dados e editar os itens do checklist</small></span></button>
+    </div>
+    <button type="button" class="tile wide" id="actExample"><span class="ic"><svg viewBox="0 0 24 24"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></span><span><b>Ver exemplo preenchido</b><small>Mostra o checklist e o relatório prontos, com dados fictícios</small></span></button>
+  <p class="cover-ver" id="coverVer"></p>
+  </div>
+</section>
+
+<header class="top">
+  <div class="wrap top-in">
+    <div class="brand">
+      <span class="logo-chip"><img id="brandLogo" src="data:image/jpeg;base64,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" alt="Minalba Brasil" width="80" height="30"></span>
+      <div><b>Inspeção de Segurança</b><small>Segurança do Trabalho · Filial Belém</small></div>
+    </div>
+    <nav class="tabs" aria-label="Seções">
+      <a id="t-ini" href="#inicio">Início</a>
+      <a id="t-insp" href="#inspecao">Inspeção</a>
+      <a id="t-his" href="#historico">Histórico</a>
+      <a id="t-aco" href="#acoes">Ações</a>
+      <a id="t-pai" href="#painel">Painel</a>
+      <a id="t-cfg" href="#config">Ajustes</a>
+      <a id="t-rel" href="#relatorio">Relatório <span class="badge" id="relBadge"></span></a>
+    </nav>
+  </div>
+  <div class="wrap prog"><span id="pgText"></span><span class="pill" id="pgNC"></span></div>
+  <div class="bar" aria-hidden="true"><i id="pgBar"></i></div>
+</header>
+
+<main class="wrap">
+  <!-- ============ INSPEÇÃO ============ -->
+  <div id="v-inspecao" class="stack">
+    <div id="leadBack" class="cta"><a class="btn ghost" href="#inicio">Voltar ao início</a></div>
+    <div class="banner" id="exampleBanner" hidden>
+      <p><b>Dados de exemplo.</b> Nomes e ocorrências são fictícios. Veja o relatório e, quando quiser, comece uma inspeção real.</p>
+      <button type="button" class="btn" id="btnClear">Limpar exemplo e começar</button>
+    </div>
+
+    <section class="card" id="refCard" aria-labelledby="h-ref" hidden>
+      <div class="card-h"><h2 id="h-ref">Reinspeção</h2><span class="hint" id="refHint"></span></div>
+      <div id="refList" class="reflist"></div>
+    </section>
+
+    <section class="card" aria-labelledby="h-id">
+      <div class="card-h"><h2 id="h-id">Identificação</h2><span class="hint">Sai no cabeçalho do relatório</span></div>
+      <div class="grid2">
+        <div class="f"><label for="m-empresa">Empresa</label><input id="m-empresa" data-m="empresa" autocomplete="organization"></div>
+        <div class="f"><label for="m-unidade">Unidade</label><input id="m-unidade" data-m="unidade"></div>
+        <div class="f"><label for="m-data">Data da inspeção</label><input id="m-data" type="date" data-m="data"></div>
+        <div class="f"><label for="m-inspetor">Responsável pela inspeção</label><input id="m-inspetor" data-m="inspetor" autocomplete="name"></div>
+        <div class="f"><label for="m-registro">Matrícula</label><input id="m-registro" data-m="registro"></div>
+        <div class="f"><label for="m-acomp">Cargo/função</label><input id="m-acomp" data-m="acomp"></div>
+        <div class="f"><label for="m-emailCopia">E-mail em cópia nos envios</label><input id="m-emailCopia" type="email" inputmode="email" data-m="emailCopia" autocomplete="off"></div>
+      </div>
+    </section>
+
+    <section class="card" aria-labelledby="h-obj">
+      <div class="card-h"><h2 id="h-obj">Tipo e objeto da inspeção</h2><span class="hint">O objeto define o checklist e a liderança responsável</span></div>
+      <div class="grid2">
+        <div class="f"><label for="m-tipo">Tipo de inspeção</label><select id="m-tipo" data-m="tipo"></select></div>
+        <div class="f"><label for="m-objeto">Objeto inspecionado</label><select id="m-objeto" data-m="objeto"></select></div>
+        <div class="f"><label for="m-prazoPlano">Plano de ação: prazo para a liderança apresentar</label><input id="m-prazoPlano" type="date" data-m="prazoPlano"></div>
+      </div>
+      <div class="f" style="margin-top:12px"><label for="m-obs">Observações gerais</label><textarea id="m-obs" data-m="obs" rows="2"></textarea></div>
+    </section>
+
+    <section class="card" aria-labelledby="h-obj2">
+      <div class="card-h"><h2 id="h-obj2">Dados do objeto</h2><span class="hint">Sai no relatório</span></div>
+      <div class="grid2">
+        <div class="f"><label for="m-objetoId" id="l-objetoId">Identificação do objeto</label><input id="m-objetoId" data-m="objetoId"></div>
+        <div class="f" id="f-tag"><label for="m-tag" id="l-tag">TAG, placa ou patrimônio</label><input id="m-tag" data-m="tag"></div>
+        <div class="f"><label for="m-local">Local ou setor</label><input id="m-local" data-m="local"></div>
+      </div>
+    </section>
+
+    <section class="card" id="cardCond" aria-labelledby="h-cond" hidden>
+      <div class="card-h"><h2 id="h-cond">Dados do condutor</h2><span class="hint">EPIs e acessórios de segurança dele ficam no checklist</span></div>
+      <div class="grid2">
+        <div class="f"><label for="m-condutor" id="l-cond">Nome do condutor</label><input id="m-condutor" data-m="condutor" autocomplete="off"></div>
+        <div class="f"><label for="m-condutorMat" id="l-condMat">Matrícula ou CNH do condutor</label><input id="m-condutorMat" data-m="condutorMat" autocomplete="off"></div>
+      </div>
+    </section>
+
+    <details class="card" id="modsBox">
+      <summary><b>Módulos do checklist</b><span class="hint" id="modsHint"></span></summary>
+      <div class="chips" id="mods" style="margin-top:12px"></div>
+    </details>
+
+    <details class="card" id="leadBox">
+      <summary><b>Lideranças</b><span class="hint" id="leadHint"></span></summary>
+      <div id="leaders" style="margin-top:12px"></div>
+      <div style="margin-top:12px"><button type="button" class="btn ghost sm" id="btnAddLeader">+ Adicionar liderança</button></div>
+    </details>
+
+    <div class="stack" id="checkRoot">
+      <div class="stack" id="checklist"></div>
+      <section class="card cat" aria-labelledby="h-ext">
+        <div class="cat-h"><h3 id="h-ext">Outras observações</h3><span class="cat-count" id="extCount"></span></div>
+        <div id="extras"></div>
+        <div class="item" style="display:block"><button type="button" class="btn ghost sm" id="btnAddExtra">+ Registrar não conformidade fora do checklist</button></div>
+      </section>
+    </div>
+
+    <section class="card" id="cardSign" aria-labelledby="h-sign">
+      <div class="card-h"><h2 id="h-sign">Assinaturas</h2><span class="hint">Saem no relatório</span></div>
+      <div class="sgbox"><span class="lbl">Responsável pela inspeção</span><canvas id="sgResp" class="sgc" role="img" aria-label="Campo para assinar com o dedo: responsável pela inspeção"></canvas><button type="button" class="btn ghost sm" data-sg="assResp">Limpar assinatura</button></div>
+      <div class="f"><label for="m-ciencia">Nome de quem dá ciência (gestão ou liderança)</label><input id="m-ciencia" data-m="ciencia" autocomplete="off"></div>
+      <div class="sgbox"><span class="lbl">Ciência da gestão (opcional)</span><canvas id="sgCien" class="sgc" role="img" aria-label="Campo para assinar com o dedo: ciência da gestão"></canvas><button type="button" class="btn ghost sm" data-sg="assCiencia">Limpar assinatura</button></div>
+    </section>
+
+    <section class="card cta">
+      <p class="empty" id="ctaText"></p>
+      <a class="btn" href="#relatorio">Gerar relatório técnico</a>
+    </section>
+    <div id="newWrap" hidden><button type="button" class="btn ghost sm" id="btnNew">Nova inspeção (apaga a atual)</button></div>
+  </div>
+
+  <!-- ============ RELATÓRIO ============ -->
+  <div id="v-historico" class="stack" hidden>
+    <section class="card stack" style="gap:12px">
+      <div class="card-h" style="margin:0"><h2>Histórico de inspeções</h2><span class="hint" id="hCount"></span></div>
+      <p class="h-help">As últimas 60 inspeções ficam salvas neste aparelho. Use <b>Reinspeção</b> para verificar se as não conformidades foram corrigidas.</p>
+      <div id="hList" class="hlist"></div>
+    </section>
+  </div>
+
+  <div id="v-acoes" class="stack" hidden>
+    <section class="card stack" style="gap:12px">
+      <div class="card-h" style="margin:0"><h2>Ações corretivas</h2><span class="hint" id="aCount"></span></div>
+      <p class="h-help">Cada não conformidade das inspeções registradas, até a regularização. A reinspeção conclui automaticamente as que foram corrigidas.</p>
+      <div class="chips" id="aFilter" role="group" aria-label="Situação"></div>
+      <div class="f"><label for="aLead">Liderança</label><select id="aLead"></select></div>
+      <div class="actions"><button type="button" class="btn ghost sm" id="aCopy">Copiar cobrança</button><a class="btn ghost sm" id="aWa" target="_blank" rel="noopener">Cobrar no WhatsApp</a></div>
+    </section>
+    <div id="aList" class="stack"></div>
+  </div>
+
+  <div id="v-painel" class="stack" hidden>
+    <section class="card stack" style="gap:14px">
+      <div class="card-h" style="margin:0"><h2>Painel de indicadores</h2><span class="hint" id="pHint"></span></div>
+      <div class="f"><label for="pPer">Período</label><select id="pPer"><option value="30">Últimos 30 dias</option><option value="90" selected>Últimos 90 dias</option><option value="365">Últimos 12 meses</option><option value="0">Todo o histórico</option></select></div>
+      <div id="pBody" class="stack" style="gap:16px"></div>
+    </section>
+  </div>
+
+  <div id="v-config" class="stack" hidden>
+    <section class="card stack" style="gap:12px">
+      <div class="card-h" style="margin:0"><h2>Backup e dados</h2></div>
+      <p class="h-help">Os dados ficam neste aparelho. Exporte um backup de vez em quando e use a importação para levar tudo a outro celular. A importação junta o histórico, sem apagar o que já existe.</p>
+      <div class="actions"><button type="button" class="btn" id="btnExport">Exportar backup</button><label class="btn ghost">Importar backup<input class="sr" type="file" accept=".json,application/json" id="fileImport"></label></div>
+      <p class="h-help" id="cfgStore"></p>
+    </section>
+    <section class="card stack" style="gap:12px">
+      <div class="card-h" style="margin:0"><h2>Itens do checklist</h2></div>
+      <p class="h-help">Edite o texto, desative ou acrescente itens. Vale para as próximas inspeções; o que já foi registrado não muda.</p>
+      <div class="f"><label for="cfgMod">Bloco</label><select id="cfgMod"></select></div>
+      <div id="cfgItems" class="stack" style="gap:8px"></div>
+      <div class="f"><label for="cfgNew">Novo item neste bloco</label><textarea id="cfgNew" rows="2" placeholder="Ex.: Sinalização de piso molhado disponível no local"></textarea></div>
+      <div class="actions"><button type="button" class="btn sm" id="cfgAdd">Adicionar item</button><button type="button" class="btn ghost sm" id="cfgReset">Restaurar checklist padrão</button></div>
+    </section>
+    <section class="card stack" style="gap:12px">
+      <div class="card-h" style="margin:0"><h2>Lideranças e contatos</h2></div>
+      <div class="actions"><a class="btn ghost" href="#liderancas">Editar lideranças, e-mails e WhatsApp</a></div>
+    </section>
+    <p class="h-help" id="cfgVer"></p>
+  </div>
+
+  <div id="v-relatorio" class="stack" hidden>
+    <section class="card stack" style="gap:14px" id="relPanel">
+      <div class="card-h" style="margin:0"><h2>Relatório técnico</h2><span class="hint">Escolha para quem enviar</span></div>
+      <div class="chips" id="chips"></div>
+      <div class="notes" id="notes"></div>
+      <div class="actions">
+        <button type="button" class="btn" id="btnDl">Baixar relatório (.html)</button>
+        <button type="button" class="btn ghost" id="btnShare" hidden>Compartilhar arquivo</button>
+        <button type="button" class="btn ghost" id="btnPdf">Salvar em PDF</button>
+        <button type="button" class="btn ghost" id="btnCopy">Copiar texto</button>
+        <a class="btn ghost" id="btnWa" href="https://wa.me/" target="_blank" rel="noopener">WhatsApp</a>
+        <a class="btn ghost" id="btnMail" href="mailto:">E-mail</a>
+      </div>
+      <p class="dest" id="dest"></p>
+      <p class="empty">O arquivo baixado leva logo, fotos e plano de ação e pode ser anexado ao e-mail ou à conversa. O texto copiado vai sem as imagens.</p>
+      <div id="fallback" hidden class="f"><label for="fallbackTa">Texto para copiar</label><textarea id="fallbackTa" readonly></textarea></div>
+      <div id="relBar" class="cta"><p class="empty">Relatório baixado. A tela mostra só o documento.</p><button type="button" class="btn ghost sm" id="btnShowOpts">Mostrar opções de envio</button></div>
+    </section>
+    <article class="sheet rep" id="sheet" aria-label="Pré-visualização do relatório"></article>
+  </div>
+</main>
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+<script>
+(function(){
+'use strict';
+var $=function(s,r){return (r||document).querySelector(s)};
+var $$=function(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))};
+var esc=function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
+var nl=function(s){return esc(s).replace(/\n/g,'<br>')};
+var val=function(s){return s&&String(s).trim()?nl(s):'—'};
+var LOGO=$('#brandLogo').getAttribute('src');
+
+/* ---------- catálogo ---------- */
+var MODS=[
+ {id:'vei_cam',grupo:'veiculo',nome:'Caminhão e carreta',nr:'CTB',itens:['Documentação do veículo em dia (CRLV e licenciamento)','Pneus calibrados, com sulcos adequados e estepe em condições','Freios, direção e suspensão sem folgas ou vazamentos','Faróis, lanternas, setas e luz de freio funcionando','Alarme sonoro de ré funcionando','Retrovisores, para-brisa e limpador íntegros','Cinto de segurança do veículo funcionando','Extintor válido, triângulo, macaco e chave de roda presentes','Engate, quinta roda e pino-rei sem folga ou trinca (carretas)','Carroceria ou baú íntegros, com portas e travas em bom estado','Sem vazamento de óleo, combustível ou Arla']},
+ {id:'ass_cam',grupo:'veiculo',nome:'Assoalho da carroceria',nr:'NR-11',itens:['Assoalho íntegro, sem tábuas soltas, empenadas, furadas ou trincadas','Assoalho limpo, seco, sem óleo ou resíduos e antiderrapante','Assoalho sem deformação ou corrosão que comprometa a carga e a passagem de empilhadeira','Longarinas, travessas e fixações do assoalho sem corrosão, trincas ou soldas rompidas','Capacidade de carga do assoalho conhecida e respeitada']},
+ {id:'con_cam',grupo:'condutor',nome:'Condutor de caminhão ou carreta',nr:'CTB / NR-6',itens:['CNH válida e com categoria compatível com o veículo','ASO válido e condutor apto para a função','Treinamento de direção defensiva e curso MOPP (se transportar produtos perigosos) em dia','Condutor em condições de dirigir (descansado, sem álcool ou drogas, jornada respeitada)','Uso do cinto de segurança durante a condução','Sem uso de celular ao volante','EPIs em uso na carga e descarga: calçado de segurança, colete refletivo e luvas','Capacete e óculos de proteção quando exigidos na área de operação','Acessórios de segurança em posse do condutor: calços, cones de sinalização e lanterna']},
+ {id:'carga',grupo:'operacao',nome:'Carga e descarga',nr:'NR-11',itens:['Veículo calçado e freado durante a carga e a descarga','Carga distribuída, amarrada e dentro da capacidade do veículo','Equipe e motorista fora da área de manobra','Área de manobra isolada e sinalizada','Doca e plataforma niveladas, sem vão ou desnível perigoso']},
+ {id:'doca2',nome:'Estrutura da doca de carga e descarga',nr:'NR-8 / NR-11',itens:['Plataforma e piso da doca íntegros e nivelados, sem buracos ou trincas','Plataforma niveladora e rampa íntegras e funcionando','Para-choques e batentes da doca íntegros','Guarda-corpo, corrente ou proteção da borda da doca íntegros e firmes','Portas, cortinas ou portões da doca íntegros e funcionando','Cobertura, paredes e vedação da doca sem infiltração ou goteiras']},
+ {id:'dep2',nome:'Estrutura do depósito de descartáveis',nr:'NR-8',itens:['Piso íntegro e nivelado, sem buracos, trincas ou afundamentos','Paredes e pilares sem trincas, desagregação ou infiltração','Cobertura e calhas íntegras, sem telhas quebradas ou soltas e sem goteiras','Portões e portas de acesso íntegros, abrindo e fechando normalmente','Estantes e porta-paletes sem amassados, empenos ou desaprumo, com travas e fixações no lugar','Rampas e soleiras de acesso íntegras']},
+ {id:'ferram2',nome:'Ferramentas manuais e portáteis',nr:'NR-12 / NR-10',itens:['Ferramentas íntegras, sem trincas, folgas ou cabos soltos','Ferramentas elétricas com proteções, cabos e plugues sem danos','Discos e acessórios adequados à ferramenta, com protetor instalado','Ferramenta adequada ao serviço, sem improvisos']},
+ {id:'serv_ele',nome:'Serviço elétrico',nr:'NR-10',itens:['Trabalhadores autorizados, habilitados e com treinamento NR-10 válido','Ordem de serviço e APR emitidas, com permissão de trabalho quando exigida','Desenergização com bloqueio e etiquetagem (LOTO), constatação de ausência de tensão e aterramento temporário aplicados','Distâncias de segurança respeitadas, com área sinalizada e isolada','Ferramentas e instrumentos isolados e dentro da validade de calibração e ensaio','EPIs e EPCs adequados em uso (capacete classe B, luvas isolantes, calçado de segurança e vestimenta adequada)','Detector de tensão testado antes do uso','Quadros e painéis fechados e identificados ao final do serviço']},
+ {id:'vig_doc',only:['vig_portaria','vig_mata'],nome:'Vigilante: documentação e aptidão',nr:'NR-7 / NR-1',itens:['ASO válido e vigilante apto para a função','Documentação de vigilância em dia (CNV e reciclagem, quando aplicável)','Treinamentos do posto em dia (primeiros socorros, combate a incêndio e plano de emergência)','Uniforme completo e crachá de identificação em uso','Procedimento do posto e ordens de serviço conhecidos e assinados']},
+ {id:'vig_port2',only:['vig_portaria','vig_mata'],nome:'Posto de vigilância (guarita)',nr:'NR-17 / NR-23',itens:['Guarita ou cabine íntegra e limpa, com iluminação e ventilação adequadas','Cobertura que protege o posto do sol e da chuva','Cadeira, bancada e monitores ajustáveis, sem postura forçada','Banheiro e água potável acessíveis ao vigilante','Rádio, telefone e botão de emergência funcionando, com contatos de emergência atualizados','Extintor válido e desobstruído no posto']},
+ {id:'epi_mata',only:['vig_mata'],nome:'EPIs para ingresso na mata',nr:'NR-6 / NR-21',itens:['Perneiras de proteção contra picadas de animais peçonhentos em uso','Botina ou bota de cano alto com solado antiderrapante em uso','Calça comprida e camisa de manga longa, em tecido resistente e com proteção UV','Chapéu ou boné com proteção para a nuca, protetor solar e repelente de insetos','Óculos de proteção contra galhos e insetos','Luvas de proteção mecânica quando houver contato com vegetação','Colete refletivo ou vestimenta de alta visibilidade em uso','Capa de chuva disponível e uniforme de reposição','EPIs com CA válido, íntegros, higienizados e entregues com registro na ficha']},
+ {id:'vig_mata',only:['vig_mata'],nome:'Ronda e condições na mata',nr:'NR-21 / NR-1',itens:['Riscos da mata identificados e conhecidos: animais peçonhentos, insetos, vegetação, terreno irregular e queda de galhos','Rota da ronda definida, com horários e registro de entrada e saída','Ingresso com comunicação constante (rádio ou celular com cobertura) e, quando possível, em dupla','Kit de primeiros socorros e água potável levados na ronda, com orientação para picadas de animais peçonhentos','Lanterna e iluminação para rondas em baixa luminosidade','Trilhas e acessos roçados, sinalizados e sem obstáculos','Procedimento de resgate e acionamento de emergência conhecido, com ponto de encontro e apoio definidos','Critérios para suspender a ronda em caso de chuva forte, raios ou calor extremo definidos','Vigilante treinado para a atividade (primeiros socorros, animais peçonhentos e orientação em campo)']},
+ {id:'vei_emp',grupo:'veiculo',nome:'Empilhadeira',nr:'NR-11',itens:['Buzina, alarme de ré, faróis e giroflex funcionando','Cinto de segurança e estrutura de proteção do operador íntegros','Garfos sem trincas ou empenos, mastro e correntes sem folga','Freios, direção e pneus em boas condições','Sem vazamento de óleo; bateria ou cilindro de GLP em boas condições','Placa de capacidade legível e extintor válido','Manutenção preventiva em dia e registrada']},
+ {id:'con_emp',grupo:'condutor',nome:'Operador de empilhadeira',nr:'NR-11 / NR-6',itens:['Operador habilitado, treinado e autorizado (NR-11)','ASO válido e operador apto para a função','Checklist diário realizado e registrado','Uso do cinto de segurança durante a operação','Respeita velocidade e sinalização e não transporta pessoas nos garfos','EPIs em uso: calçado de segurança, colete refletivo e capacete quando exigido']},
+ {id:'vei_moto',grupo:'veiculo',nome:'Motocicleta',nr:'CTB',itens:['Documentação em dia (CRLV e licenciamento)','Pneus calibrados e com sulcos adequados','Freios dianteiro e traseiro funcionando','Corrente, transmissão e suspensão sem folgas ou vazamentos','Farol, lanterna, luz de freio, setas e buzina funcionando','Retrovisores presentes e baú ou bagageiro bem fixado','Protetor de perna e antena corta-pipa instalados']},
+ {id:'con_moto',grupo:'condutor',nome:'Motociclista',nr:'CTB / NR-6',itens:['CNH categoria A válida','ASO válido e condutor apto para a função','Treinamento de pilotagem defensiva realizado','Capacete com selo do Inmetro, viseira íntegra e jugular afivelada','Luvas e calçado fechado em uso','Vestimenta adequada: jaqueta ou calça com proteção e colete ou faixas refletivas','Condutor em condições de pilotar (descansado, sem álcool ou drogas)']},
+ {id:'epi_roc',only:['rocagem','rocadeira'],nome:'EPIs para roçagem',nr:'NR-6',itens:['Capacete com jugular e protetor facial de tela (viseira telada) em uso','Óculos de proteção contra projeção de partículas em uso sob a viseira','Protetor auricular (concha ou plug) em uso, com CA válido','Luvas de proteção mecânica antivibração em uso','Perneiras de proteção para membros inferiores em uso','Calçado de segurança (botina ou bota) com solado antiderrapante em uso','Camisa de manga longa e calça comprida com proteção UV; protetor solar disponível','Respirador contra poeira (PFF2) disponível e usado quando há poeira','Colete refletivo em uso quando a atividade é próxima a vias ou veículos','EPIs com CA válido, íntegros, higienizados e entregues com registro na ficha']},
+ {id:'maq_roc2',only:['rocagem','rocadeira'],nome:'Roçadeira',nr:'NR-12',itens:['Lâmina ou fio de corte adequado ao serviço, afiado, sem trincas e bem fixado','Protetor (defletor) da lâmina instalado e íntegro','Gatilho de aceleração com trava e retorno automático funcionando','Botão ou chave de parada acessível e funcionando','Marcha lenta sem acionar a lâmina (embreagem em bom estado)','Cinto ou bandoleira ajustável e engate rápido em bom estado','Punhos e empunhadura antivibração firmes, sem folgas','Silencioso e protetor térmico íntegros, sem vazamento de combustível ou óleo','Proteção da lâmina disponível para transporte e armazenamento','Manutenção preventiva em dia e inspeção diária registrada']},
+ {id:'maq_pod2',only:['poda','motopoda'],nome:'Motopoda',nr:'NR-12',itens:['Corrente e barra de corte afiadas, tensionadas e lubrificadas, sem trincas','Capa de proteção da barra disponível para transporte e armazenamento','Haste ou cabo telescópico sem trincas, com travas funcionando','Gatilho com trava de segurança e retorno automático funcionando','Botão ou chave de parada acessível e funcionando','Proteções da corrente e sistema de parada rápida íntegros','Cinto ou alça de apoio ajustada e em bom estado','Silencioso e protetor térmico íntegros, sem vazamento de combustível ou óleo','Manutenção preventiva em dia e inspeção diária registrada']},
+ {id:'amb_roc',only:['rocagem','rocadeira'],nome:'Área e condições de trabalho (roçagem)',nr:'NR-21 / NR-1',itens:['Área inspecionada antes do corte: pedras, objetos, buracos, fios e cercas retirados ou sinalizados','Área isolada e sinalizada, com pessoas e veículos afastados da zona de projeção','Verificada a presença de animais peçonhentos, colmeias e vegetação com espinhos ou tóxica','Operadores com distância segura entre si, sem trabalhar na linha de projeção do outro','Terreno em declive ou úmido com cuidado adicional e calçado antiderrapante','Água potável, sombra e pausas disponíveis, com atenção ao calor e à chuva (NR-21)','Pausas ou revezamento para reduzir a exposição a ruído e vibração','Equipe com no mínimo duas pessoas, comunicação e kit de primeiros socorros no local','Resíduos vegetais recolhidos e descartados em local adequado']},
+ {id:'epi_pod',only:['poda','motopoda'],nome:'EPIs para poda',nr:'NR-6 / NR-35',itens:['Capacete com jugular e protetor facial de tela (viseira telada) em uso','Óculos de proteção contra projeção de partículas e serragem em uso','Protetor auricular (concha ou plug) em uso, com CA válido','Luvas de proteção mecânica em uso','Calçado de segurança com solado antiderrapante em uso','Camisa de manga longa e calça comprida com proteção UV; protetor solar disponível','Cinto paraquedista com talabarte duplo e trava-quedas em uso e inspecionados, quando o trabalho é acima de 2 m','Respirador contra poeira e serragem (PFF2) disponível e usado quando necessário','Colete refletivo em uso quando a atividade é próxima a vias ou veículos','EPIs com CA válido, íntegros, higienizados e entregues com registro na ficha']},
+ {id:'amb_pod',only:['poda','motopoda'],nome:'Área e condições de trabalho (poda)',nr:'NR-35 / NR-10 / NR-21',itens:['Árvore avaliada antes da poda: galhos secos ou quebrados, ocos, ninhos, colmeias e inclinação','Área abaixo da copa e zona de queda de galhos isolada e sinalizada','Distância de segurança de redes elétricas respeitada (poda próxima à rede só com autorização e equipe habilitada)','Poda acima de 2 m com APR, ancoragem e proteção contra queda conforme NR-35','Escada, plataforma ou cesto estáveis, inspecionados e usados conforme o procedimento','Galhos grandes cortados em etapas, com o operador fora da trajetória de queda','Água potável, sombra e pausas disponíveis, com atenção ao calor e à chuva (NR-21)','Equipe com no mínimo duas pessoas, comunicação, vigia no solo e kit de primeiros socorros no local','Resíduos de poda recolhidos e descartados em local adequado']},
+ {id:'piso_a2',only:['piso_emp'],nome:'Piso e superfície de rodagem',nr:'NR-11 / NR-8',itens:['Piso íntegro, sem buracos, depressões, afundamentos ou trincas abertas','Superfície regular e nivelada, sem ondulações, ressaltos ou emendas soltas','Juntas de dilatação, tampas de caixas, grelhas e canaletas nivelados e resistentes ao tráfego','Sem poças ou acúmulo de água, com drenagem funcionando']},
+ {id:'piso_b2',only:['piso_emp'],nome:'Terreno e estabilidade',nr:'NR-11 / NR-8',itens:['Base ou solo com capacidade de suporte compatível com o peso da empilhadeira carregada, sem recalque ou trilhas de roda','Áreas de terra, brita ou saibro compactadas, sem erosão ou valas','Rampas e inclinações com declividade compatível com a operação','Transições entre pisos (concreto, asfalto, terra, soleira da doca) suaves e sem degraus','Piso das áreas de armazenagem e de empilhamento plano e firme']},
+ {id:'piso_c2',only:['piso_emp'],nome:'Compatibilidade com pneu maciço traseiro',nr:'NR-11 / NR-17',itens:['Sem buracos, depressões ou ressaltos que causem impacto ou perda de controle da direção (rodas traseiras direcionais e maciças, sem amortecimento)','Sem trechos que transmitam vibração ou impacto excessivo ao operador e à carga','Sem sinais de piso deteriorado pela circulação, como sulcos, rachaduras e esfarelamento']},
+ {id:'epi',nome:'EPI e vestimentas',nr:'NR-6',itens:['Trabalhadores usando os EPIs exigidos para a tarefa','EPIs com CA válido, íntegros e higienizados','Ficha de entrega de EPI atualizada e assinada']},
+ {id:'gestao',only:['rocagem','poda','serv_eletrico'],nome:'Gestão e documentação',nr:'NR-1 / NR-7',itens:['APR e PGR atualizados e conhecidos pela equipe','Treinamentos obrigatórios válidos para a atividade','ASO válido para os trabalhadores envolvidos']},
+ {id:'sinal',nome:'Sinalização de segurança',nr:'NR-26',itens:['Áreas de risco, obstáculos e rotas de fuga sinalizados','Produtos químicos identificados, com FDS acessível ao trabalhador']},
+ {id:'ordem',nome:'Ordem, limpeza e circulação',nr:'NR-8',itens:['Corredores e passagens livres e desobstruídos','Materiais armazenados de forma estável e organizada','Resíduos segregados e descartados em local adequado']},
+ {id:'estrut2',nome:'Estruturas e edificações',nr:'NR-8',itens:['Pisos íntegros, sem buracos, trincas ou desníveis','Escadas e rampas íntegras, com degraus e corrimãos firmes','Guarda-corpos e rodapés instalados e firmes','Paredes e pilares sem trincas, corrosão ou infiltração','Cobertura e calhas íntegras, sem goteiras ou telhas soltas','Plataformas, passarelas e mezaninos íntegros, sem deformação ou corrosão']},
+ {id:'eletrica2',nome:'Instalações elétricas',nr:'NR-10',itens:['Quadros e painéis fechados e sem partes vivas expostas','Tomadas, extensões e cabos sem improvisos ou danos','Acesso aos quadros elétricos desobstruído']},
+ {id:'incendio',nome:'Combate a incêndio e emergência',nr:'NR-23',itens:['Extintores dentro da validade, lacrados e desobstruídos','Saídas de emergência desobstruídas e portas abrindo no sentido da fuga','Iluminação de emergência funcionando']},
+ {id:'maquinas2',nome:'Máquinas e equipamentos',nr:'NR-12',itens:['Proteções fixas e móveis instaladas e íntegras','Dispositivos de parada de emergência acessíveis e funcionando','Dispositivos de bloqueio de energia (LOTO) disponíveis e em bom estado','Manutenção preventiva em dia e registrada']},
+ {id:'pressao',nome:'Vasos de pressão e caldeiras',nr:'NR-13',itens:['Prontuário, placa de identificação e registros de inspeção atualizados','Válvulas de segurança e manômetros calibrados e dentro da validade','Inspeção de segurança periódica dentro do prazo']},
+ {id:'mov',nome:'Movimentação de cargas e veículos',nr:'NR-11',itens:['Operadores de empilhadeira habilitados e autorizados','Empilhadeiras com checklist diário e alarme de ré funcionando','Vias de tráfego demarcadas, com separação entre pedestres e veículos','Capacidade de carga identificada e respeitada']},
+ {id:'quim',nome:'Produtos químicos e inflamáveis',nr:'NR-20 / NR-26',itens:['Recipientes identificados e armazenados de forma segregada','Bacia de contenção ou kit de emergência para derramamento','Inflamáveis afastados de fontes de ignição, em local ventilado']},
+ {id:'altura',nome:'Trabalho em altura',nr:'NR-35',itens:['Pontos de ancoragem e linhas de vida inspecionados','Cinto paraquedista, talabarte e trava-quedas em bom estado','Análise de Risco e Permissão de Trabalho emitidas']},
+ {id:'confinado',nome:'Espaço confinado',nr:'NR-33',itens:['Espaços confinados identificados e sinalizados','Permissão de Entrada e Trabalho emitida','Vigia, medição de atmosfera e meios de resgate disponíveis']},
+ {id:'erg',nome:'Ergonomia',nr:'NR-17',itens:['Postos de trabalho adequados (altura, apoio, iluminação)','Movimentação manual de cargas sem esforço excessivo']},
+ {id:'sanit',nome:'Condições sanitárias',nr:'NR-24',itens:['Banheiros, vestiários e bebedouros limpos e em funcionamento']}
+];
+var ALL=MODS.map(function(m){return m.id});
+var OBJ=[
+ {k:'instalacoes',l:'Instalações físicas',ph:'Ex.: galpão de produção, prédio administrativo'},
+ {k:'desc_dep',l:'Área de carga e descarga: depósito de descartáveis',ph:'Ex.: depósito de descartáveis, corredor B'},
+ {k:'doca',l:'Área de carga e descarga: doca',ph:'Ex.: doca 2 e via de empilhadeiras'},
+ {k:'maquina',l:'Máquina ou ferramenta',ph:'Ex.: envasadora 3, esmerilhadeira',tag:'TAG ou patrimônio'},
+ {k:'serv_eletrico',l:'Serviço elétrico',ph:'Ex.: troca de disjuntor do QD-03'},
+ {k:'rocagem',l:'Atividade de roçagem',ph:'Ex.: roçagem do pátio externo e do entorno do galpão'},
+ {k:'poda',l:'Atividade de poda',ph:'Ex.: poda das árvores do estacionamento'},
+ {k:'rocadeira',l:'Roçadeira',ph:'Marca e modelo',tag:'Patrimônio ou nº de série'},
+ {k:'motopoda',l:'Motopoda',ph:'Marca e modelo',tag:'Patrimônio ou nº de série'},
+ {k:'caminhao',l:'Caminhão ou carreta',ph:'Placa do cavalo e da carreta, nº da frota',tit:'Dados do veículo',idl:'Veículo',tag:'Placa',pessoa:'condutor'},
+ {k:'empilhadeira',l:'Empilhadeira',ph:'Ex.: EL-04',tit:'Dados do veículo',idl:'Veículo',tag:'TAG ou patrimônio',pessoa:'condutor'},
+ {k:'piso_emp',l:'Área de circulação da empilhadeira (piso e terreno)',ph:'Ex.: galpão de descartáveis, corredor B e pátio de acesso'},
+ {k:'moto',l:'Motocicleta',ph:'Modelo e nome do motociclista',tit:'Dados do veículo',idl:'Veículo',tag:'Placa',pessoa:'condutor'},
+ {k:'vig_portaria',l:'Vigilante de portaria',ph:'Ex.: portaria principal, portaria de veículos',tit:'Dados do posto',idl:'Posto',pessoa:'vigilante'},
+ {k:'vig_mata',l:'Vigilante da área de mata',ph:'Ex.: ronda da mata, trilha norte',tit:'Dados do posto',idl:'Posto ou rota',pessoa:'vigilante'}
+];
+function objCfg(){var o=OBJ.filter(function(x){return x.k===state.meta.objeto})[0]||{};return {tit:o.tit||'Dados do objeto',idl:o.idl||'Identificação do objeto',tag:o.tag||'',pessoa:o.pessoa||'',ph:o.ph||''}}
+function pessoaKind(){return objCfg().pessoa}
+var GRP={veiculo:'Dados do veículo',condutor:'Dados do condutor',operacao:'Carga e descarga'};
+var PRESETS={
+ instalacoes:['estrut2','eletrica2','sanit'],
+ desc_dep:['dep2'],
+ doca:['doca2'],
+ maquina:['maquinas2'],
+ serv_eletrico:['gestao','serv_ele'],
+ rocagem:['gestao','epi_roc','maq_roc2','amb_roc'],
+ poda:['gestao','epi_pod','maq_pod2','amb_pod'],
+ rocadeira:['maq_roc2'],
+ motopoda:['maq_pod2'],
+ caminhao:['vei_cam','ass_cam','con_cam'],
+ empilhadeira:['vei_emp','con_emp'],
+ piso_emp:['piso_a2','piso_b2','piso_c2'],
+ moto:['vei_moto','con_moto'],
+ vig_portaria:['vig_doc','vig_port2'],
+ vig_mata:['vig_doc','vig_port2','epi_mata','vig_mata']
+};
+var ROUTE={instalacoes:'ind',desc_dep:'log',doca:'log',maquina:'ind',serv_eletrico:'ind',rocagem:'ind',poda:'ind',rocadeira:'ind',motopoda:'ind',caminhao:'log',empilhadeira:'log',piso_emp:'log',moto:'com',vig_portaria:'ind',vig_mata:'ind'};
+function presetKey(m){return m.objeto}
+function isVeh(){return ['caminhao','empilhadeira','moto'].indexOf(state.meta.objeto)>-1}
+function routeLeaderId(st){return ROUTE[presetKey((st||state).meta)]||''}
+function areaLeaderHTML(){var r=leaderById(routeLeaderId());return r?esc(r.nome)+(r.cargo?' · '+esc(r.cargo):''):'—'}
+var TIPOS=[{k:'rotina',l:'Rotina'},{k:'programada',l:'Programada'},{k:'especial',l:'Especial (após ocorrência)'},{k:'reinspecao',l:'Reinspeção (verificar ações)'},{k:'prelibera',l:'Pré-uso ou liberação'},{k:'outra',l:'Outra'}];
+var RISKS=[
+ {k:'baixo',l:'Baixo',w:1,d:'Desvio com baixa probabilidade de dano. Corrigir na rotina.'},
+ {k:'medio',l:'Médio',w:2,d:'Pode causar lesão ou doença. Corrigir no prazo definido.'},
+ {k:'alto',l:'Alto',w:3,d:'Alta probabilidade de acidente com lesão. Ação prioritária.'},
+ {k:'critico',l:'Crítico',w:4,d:'Possibilidade de lesão grave ou fatal. Exige contenção imediata.'}
+];
+var modById=function(id){return MODS.filter(function(m){return m.id===id})[0]};
+var riskW=function(k){var r=RISKS.filter(function(x){return x.k===k})[0];return r?r.w:0};
+var riskL=function(k){var r=RISKS.filter(function(x){return x.k===k})[0];return r?r.l:'—'};
+var objL=function(k){var o=OBJ.filter(function(x){return x.k===k})[0];return o?o.l:'—'};
+var tipoL=function(k){var o=TIPOS.filter(function(x){return x.k===k})[0];return o?o.l:'—'};
+
+var PTOKENS='--p-paper:#FFFFFF;--p-ink:#14192E;--p-muted:#555D78;--p-line:#CBD0E0;--p-tint:#F1F3F9;--p-accent:#2B2A91;--p-baixo:#2F7D59;--p-medio:#9A6A0A;--p-alto:#C2410C;--p-critico:#A61B1B;--f-body:"IBM Plex Sans",system-ui,sans-serif;--f-head:"IBM Plex Sans Condensed","IBM Plex Sans",system-ui,sans-serif;--f-mono:"IBM Plex Mono",ui-monospace,monospace;';
+var REPORT_CSS=[
+'.rep{font-family:var(--f-body);color:var(--p-ink);background:var(--p-paper);font-size:14px;line-height:1.55}',
+'.rep *{box-sizing:border-box}',
+'.rep h1{font-family:var(--f-head);font-weight:700;font-size:25px;line-height:1.15;margin:4px 0 6px;letter-spacing:-.01em;text-wrap:balance}',
+'.rep h2{font-family:var(--f-head);font-weight:600;font-size:13px;letter-spacing:.09em;text-transform:uppercase;color:var(--p-accent);margin:28px 0 10px;padding-bottom:6px;border-bottom:1.5px solid var(--p-ink)}',
+'.rep h3{font-size:15px;font-weight:600;margin:0 0 2px;line-height:1.35}',
+'.rep p{margin:0 0 8px}',
+'.rep h3.rep-sub{font-family:var(--f-head);font-weight:600;font-size:12px;letter-spacing:.09em;text-transform:uppercase;color:var(--p-muted);margin:16px 0 8px}',
+'.rep-top{display:flex;align-items:center;gap:18px;flex-wrap:wrap;padding-bottom:14px;border-bottom:3px solid var(--p-accent)}',
+'.rep-logo{height:46px;width:auto;display:block}',
+'.rep-kicker{font-family:var(--f-head);font-weight:600;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--p-muted);margin:0}',
+'.rep-code{font-family:var(--f-mono);font-size:12px;color:var(--p-muted);margin:0}',
+'.rep-dest{margin:16px 0 0;padding:10px 12px;background:var(--p-tint);border:1px solid var(--p-line);border-radius:4px}',
+'.rep-ident{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px 20px;margin:0}',
+'.rep dt{font-size:11px;letter-spacing:.07em;text-transform:uppercase;color:var(--p-muted);font-weight:500}',
+'.rep dd{margin:0}',
+'.rep-tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:0 0 12px}',
+'.rep-tile{border:1px solid var(--p-line);padding:10px 12px;border-radius:4px}',
+'.rep-tile b{display:block;font-family:var(--f-head);font-size:26px;line-height:1.1;font-variant-numeric:tabular-nums}',
+'.rep-tile span{font-size:12px;color:var(--p-muted)}',
+'.rep-risks{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 4px}',
+'.rep-risk{display:inline-block;font-family:var(--f-head);font-weight:600;font-size:12px;letter-spacing:.04em;text-transform:uppercase;padding:2px 8px;border-radius:3px;color:#fff}',
+'.rep-risk.r-baixo{background:var(--p-baixo)}.rep-risk.r-medio{background:var(--p-medio)}.rep-risk.r-alto{background:var(--p-alto)}.rep-risk.r-critico{background:var(--p-critico)}',
+'.rep-legend{display:grid;gap:6px;margin:8px 0 0;font-size:13px}',
+'.rep-legend div{display:flex;gap:10px;align-items:baseline}',
+'.rep-legend .rep-risk{min-width:62px;text-align:center}',
+'.rep-concl{padding:10px 12px;background:var(--p-tint);border:1px solid var(--p-line);border-radius:4px;margin:10px 0 0}',
+'.rep-nc{border:1px solid var(--p-line);border-radius:4px;padding:14px;margin:0 0 12px}',
+'.rep-nc>header{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}',
+'.rep-nccode{font-family:var(--f-mono);font-weight:500;font-size:13px}',
+'.rep-ref{font-size:12px;color:var(--p-muted);margin:0 0 10px}',
+'.rep-nc dl{display:grid;gap:8px;margin:0}',
+'.rep-nc dl>div{display:grid;grid-template-columns:110px 1fr;gap:8px}',
+'.rep-photos{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px;margin-top:12px}',
+'.rep-photos figure{margin:0}',
+'.rep-photos img{display:block;width:100%;height:auto;border:1px solid var(--p-line);border-radius:3px}',
+'.rep-photos figcaption{font-size:11px;color:var(--p-muted);margin-top:3px}',
+'.rep-nophoto{font-size:12px;color:var(--p-muted);margin:10px 0 0;font-style:italic}',
+'.rep-tablewrap{overflow-x:auto}',
+'.rep table{width:100%;border-collapse:collapse;font-size:13px}',
+'.rep th,.rep td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--p-line);vertical-align:top}',
+'.rep th{font-size:11px;letter-spacing:.07em;text-transform:uppercase;color:var(--p-muted);font-weight:500}',
+'.rep-plan{min-width:780px}',
+'.rep-plan td{font-size:12px;border:1px solid var(--p-line)}',
+'.rep-plan th{border:1px solid var(--p-line);background:var(--p-tint)}',
+'.rep-plan .code{font-family:var(--f-mono);white-space:nowrap}',
+'.rep-plan .rep-fill{min-width:130px;height:48px}',
+'.rep ul,.rep ol{margin:0 0 10px;padding-left:20px}',
+'.rep-sign{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:28px;margin-top:40px}',
+'.rep-sign div{border-top:1px solid var(--p-ink);padding-top:6px;font-size:12px;position:relative}',
+'.rep-sign{margin-top:68px}',
+'.rep-signimg{position:absolute;left:0;bottom:100%;height:60px;max-width:100%}'
+].join('\n');
+var styleEl=document.createElement('style');styleEl.textContent=REPORT_CSS;document.head.appendChild(styleEl);
+
+/* ---------- utilidades ---------- */
+function pad(n){return String(n).padStart(2,'0')}
+function isoOf(d){return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())}
+function todayISO(){return isoOf(new Date())}
+function addDays(n){var d=new Date();d.setDate(d.getDate()+n);return isoOf(d)}
+function fmtDate(iso){if(!iso||!/^\d{4}-\d{2}-\d{2}$/.test(iso))return '—';var p=iso.split('-');return p[2]+'/'+p[1]+'/'+p[0]}
+function uid(p){return p+Date.now().toString(36)+Math.random().toString(36).slice(2,5)}
+function slug(s){return String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-zA-Z0-9]+/g,'-').replace(/^-+|-+$/g,'')||'relatorio'}
+var toastT;
+function toast(msg){var t=$('#toast');t.textContent=msg;t.hidden=false;clearTimeout(toastT);toastT=setTimeout(function(){t.hidden=true},2800)}
+function arm(btn,label,fn){
+  if(btn.dataset.arm){clearTimeout(btn._t);fn();return}
+  btn.dataset.arm='1';var old=btn.textContent;btn.textContent=label;btn.classList.add('danger');
+  btn._t=setTimeout(function(){delete btn.dataset.arm;btn.textContent=old;btn.classList.remove('danger')},3000);
+}
+
+/* ---------- estado ---------- */
+var KEY='inspecao-sst-minalba-v4';
+var state,scope='all';
+function newNC(st){st=st||state;var r=routeLeaderId(st);var ok=r&&st.leaders.some(function(l){return l.id===r});return {local:'',desc:'',risco:'medio',contencao:'',acao:'',leaderId:ok?r:'',prazo:'',fotos:[]}}
+function blankItems(){var out=[];MODS.forEach(function(m){m.itens.forEach(function(t,i){if((m.off||[]).indexOf(i)>-1)return;out.push({id:m.id+'-'+i,mod:m.id,texto:t,status:'',nc:null})})});return out}
+function mergeItems(s){
+  var cur={};blankItems().forEach(function(i){cur[i.id]=i});
+  s.items=s.items.filter(function(i){if(i.extra||cur[i.id])return true;if(i.status==='NC'&&i.nc){i.extra=true;i.mod='';return true}return false});
+  var have={};s.items.forEach(function(i){if(!i.extra)i.texto=cur[i.id].texto;have[i.id]=1});
+  blankItems().forEach(function(i){if(!have[i.id])s.items.push(i)});
+  if(s.meta.condutor===undefined)s.meta.condutor='';if(s.meta.condutorMat===undefined)s.meta.condutorMat='';
+  var map={area:'instalacoes',atividade:'instalacoes',equip:'maquina',podagem:'poda'};
+  if(map[s.meta.objeto])s.meta.objeto=map[s.meta.objeto];
+  if(!OBJ.some(function(o){return o.k===s.meta.objeto})){s.meta.objeto='instalacoes'}
+  var nm=s.mods.length;
+  s.mods=s.mods.filter(function(id){return !!modById(id)});
+  if(!s.mods.length||s.mods.length<nm)s.mods=presetMods(s.meta);
+}
+function presetMods(m){return (PRESETS[presetKey(m)]||ALL).slice()}
+function defaultLeaders(){return [
+ {id:'ind',nome:'Clarivaldo Santabrigida',cargo:'Supervisor Industrial',resp:'Instalações físicas, área de produção, máquinas e área de manutenção',email:'',zap:''},
+ {id:'log',nome:'Francisco Monteiro Furtado',cargo:'Supervisor de Logística',resp:'Frota, docas e áreas de circulação, caminhões, carretas, empilhadeiras, carga e descarga',email:'',zap:''},
+ {id:'com',nome:'Jeorgio Belfort',cargo:'Supervisor Comercial',resp:'Motocicletas da área de vendas e motociclistas',email:'',zap:''}
+]}
+function blankState(){
+  var m={empresa:'Minalba Brasil',unidade:'Filial Belém',tipo:'rotina',objeto:'instalacoes',objetoId:'',tag:'',local:'',data:todayISO(),inspetor:'',registro:'',acomp:'',prazoPlano:addDays(5),obs:'',condutor:'',condutorMat:'',emailCopia:'ednelson.jesus@minalbabrasil.com.br'};
+  return {id:uid('i'),ref:null,example:false,meta:m,mods:presetMods(m),leaders:defaultLeaders(),items:blankItems()};
+}
+function placeholder(label){
+  var c=document.createElement('canvas');c.width=960;c.height=720;var g=c.getContext('2d');
+  g.fillStyle='#DCE0EA';g.fillRect(0,0,960,720);g.strokeStyle='#C3C9DA';g.lineWidth=18;
+  for(var x=-720;x<960;x+=48){g.beginPath();g.moveTo(x,720);g.lineTo(x+720,0);g.stroke()}
+  g.fillStyle='rgba(20,25,46,.88)';g.fillRect(0,290,960,140);g.fillStyle='#fff';g.textAlign='center';
+  g.font='600 34px sans-serif';g.fillText('FOTO DE EXEMPLO',480,346);g.font='500 26px sans-serif';g.fillText(label,480,394);
+  return c.toDataURL('image/jpeg',0.7);
+}
+function exampleState(){
+  var s=blankState();s.example=true;
+  s.meta.objeto='doca';s.meta.objetoId='Doca 2 e via de empilhadeiras';s.meta.local='Galpão de expedição';
+  s.meta.inspetor='Responsável Exemplo';s.meta.registro='000000';s.meta.acomp='Técnico de Segurança do Trabalho';s.meta.prazoPlano=addDays(3);
+  s.meta.obs='Inspeção de rotina das docas e da circulação de empilhadeiras.';
+  s.mods=presetMods(s.meta);
+  s.leaders=[
+    {id:'ind',nome:'Maria Souza',cargo:'Supervisora Industrial (exemplo)',resp:'Instalações físicas, área de produção, máquinas e área de manutenção',email:'maria.souza@exemplo.com.br',zap:''},
+    {id:'log',nome:'Carlos Lima',cargo:'Supervisor de Logística (exemplo)',resp:'Frota, docas e áreas de circulação, caminhões, carretas, empilhadeiras, carga e descarga',email:'carlos.lima@exemplo.com.br',zap:''},
+    {id:'com',nome:'Ana Ribeiro',cargo:'Supervisora Comercial (exemplo)',resp:'Motocicletas da área de vendas e motociclistas',email:'',zap:''}
+  ];
+  s.items.forEach(function(i){if(s.mods.indexOf(i.mod)>-1)i.status='C'});
+  var get=function(id){return s.items.filter(function(i){return i.id===id})[0]};
+  var NC=function(id,o){var it=get(id);it.status='NC';it.nc=Object.assign(newNC(s),o)};
+  get('doca2-5').status='';
+  NC('doca2-0',{local:'Plataforma da doca 2',risco:'alto',desc:'Trincas e buraco de cerca de 30 cm na borda da plataforma, com risco de roda de empilhadeira afundar.',contencao:'Trecho isolado com cones e fita até o reparo.',acao:'Recompor o piso da plataforma com argamassa estrutural e vistoriar as demais docas.',leaderId:'ind',prazo:addDays(7)});
+  NC('doca2-2',{local:'Doca 1',risco:'baixo',desc:'Para-choque esquerdo solto, com dois parafusos faltando.',acao:'Refixar o para-choque e conferir os demais batentes.',leaderId:'ind',prazo:addDays(10),fotos:[placeholder('Para-choque solto')]});
+  NC('doca2-3',{local:'Plataforma da doca 2',risco:'critico',desc:'Guarda-corpo lateral solto e sem rodapé, com acesso de pedestres.',contencao:'Área isolada com fita e cones até o reparo.',acao:'Fixar o guarda-corpo, instalar rodapé e inspecionar as demais plataformas.',leaderId:'ind',prazo:addDays(3)});
+  NC('doca2-4',{local:'Doca 1',risco:'medio',desc:'Cortina da doca não fecha totalmente e deixa entrar água de chuva.',acao:'Regular o trilho e substituir a lona danificada.',leaderId:'log',prazo:addDays(15)});
+  return s;
+}
+/*PLATFORM-BEGIN*/
+var DBN='inspecao-minalba',STN='kv';
+function idb(){return new Promise(function(res,rej){var r=indexedDB.open(DBN,1);r.onupgradeneeded=function(){r.result.createObjectStore(STN)};r.onsuccess=function(){res(r.result)};r.onerror=function(){rej(r.error)}})}
+function idbGet(k){return idb().then(function(db){return new Promise(function(res,rej){var q=db.transaction(STN).objectStore(STN).get(k);q.onsuccess=function(){res(q.result)};q.onerror=function(){rej(q.error)}})})}
+function idbSet(k,v){return idb().then(function(db){return new Promise(function(res,rej){var t=db.transaction(STN,'readwrite');t.objectStore(STN).put(v,k);t.oncomplete=function(){res()};t.onerror=function(){rej(t.error)}})})}
+var store={
+  get:function(k){return idbGet(k).then(function(v){if(v!=null)return v;try{return localStorage.getItem(k)}catch(e){return null}}).catch(function(){try{return localStorage.getItem(k)}catch(e){return null}})},
+  set:function(k,v){return idbSet(k,v).catch(function(){try{localStorage.setItem(k,v)}catch(e){toast('Não foi possível salvar: o espaço do aparelho acabou.')}})}
+};
+var dlOk=true;
+function saveFile(name,data,mime){
+  var blob=new Blob([data],{type:mime||'application/octet-stream'});
+  var u=URL.createObjectURL(blob),a=document.createElement('a');
+  a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();
+  setTimeout(function(){URL.revokeObjectURL(u)},4000);
+  return Promise.resolve();
+}
+function bootExtra(){
+  if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(function(){});
+  try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
+}
+/*PLATFORM-END*/
+function valid(s){return s&&Array.isArray(s.items)&&Array.isArray(s.mods)&&s.meta&&Array.isArray(s.leaders)}
+function fix(s){if(!s.id)s.id=uid('i');if(s.ref===undefined)s.ref=null;if(s.meta.emailCopia===undefined)s.meta.emailCopia='ednelson.jesus@minalbabrasil.com.br';mergeItems(s);return s}
+function load(){return store.get(KEY).then(function(raw){if(raw){var s=JSON.parse(raw);if(valid(s))return fix(s)}return blankState()}).catch(function(){return blankState()})}
+var saveT;
+function queueSave(){clearTimeout(saveT);saveT=setTimeout(saveNow,250)}
+function saveNow(){
+  var j=JSON.stringify(state);
+  store.set(KEY,j);
+}
+document.addEventListener('visibilitychange',function(){if(document.hidden&&state){clearTimeout(saveT);saveNow();flushHist()}});
+window.addEventListener('pagehide',function(){if(state){clearTimeout(saveT);saveNow();flushHist()}});
+/* ---------- histórico ---------- */
+var HKEY='inspecao-sst-minalba-hist-v1',HMAX=60,hist=[];
+function loadHist(){return store.get(HKEY).then(function(raw){hist=raw?JSON.parse(raw):[]}).catch(function(){hist=[]})}
+function saveHist(){return store.set(HKEY,JSON.stringify(hist))}
+var histT=0;
+function queueHist(){histT=setTimeout(function(){histT=0;saveHist()},600)}
+function flushHist(){if(histT){clearTimeout(histT);histT=0;saveHist()}}
+function archive(){
+  if(!state||state.example||isBlank())return;
+  var s=stats(),list=ncList();
+  var e={hid:state.id,savedAt:Date.now(),sum:{objeto:state.meta.objeto,objetoId:state.meta.objetoId,tipo:state.meta.tipo,data:state.meta.data,nc:s.NC,alto:list.filter(function(x){return riskW(x.nc.risco)>=3}).length,pend:s.pend,aval:s.aval,total:s.total,ref:state.ref?state.ref.data:''},state:JSON.parse(JSON.stringify(state))};
+  hist=hist.filter(function(x){return x.hid!==e.hid});
+  hist.unshift(e);
+  if(hist.length>HMAX)hist.length=HMAX;
+  if(state.ref){
+    var src=hist.filter(function(x){return x.hid===state.ref.hid})[0];
+    if(src)state.ref.ncs.forEach(function(n){
+      if(n.extra)return;
+      var k=refStatus(n),it=src.state.items.filter(function(i){return i.id===n.itemId})[0];
+      if(!it||!it.nc)return;
+      if(k==='ok'&&it.nc.st!=='concluida'){it.nc.st='concluida';it.nc.auto=true;it.nc.conclEm=state.meta.data||todayISO();it.nc.evid=((it.nc.evid||'')+(it.nc.evid?' · ':'')+'Regularizada na reinspeção de '+fmtDate(state.meta.data)).trim()}
+      else if(k==='persiste'&&it.nc.st==='concluida'&&it.nc.auto){it.nc.st='aberta';it.nc.auto=false;it.nc.conclEm=''}
+    });
+  }
+  saveHist();
+}
+function histClone(h){var st=JSON.parse(JSON.stringify(h.state));if(!st.id)st.id=h.hid;return fix(st)}
+function refStatus(n){
+  if(n.extra)return 'manual';
+  var it=findItem(n.itemId);
+  if(!it||!modOn(it.mod))return 'fora';
+  return it.status==='C'?'ok':it.status==='NA'?'na':it.status==='NC'?'persiste':'pendente';
+}
+var REFL={ok:'Regularizada',na:'Não se aplica mais',persiste:'Persiste',pendente:'A verificar',manual:'Verificar em Outras observações',fora:'Módulo não avaliado'};
+function startReinspection(h){
+  archive();
+  var cur=state,o=histClone(h),keep=['empresa','unidade','inspetor','registro','acomp','emailCopia','assResp'];
+  state=o;var list=ncList();
+  var ncs=list.map(function(x){return {itemId:x.it.extra?'':x.it.id,extra:!!x.it.extra,title:x.title,cat:x.cat.nome,local:x.nc.local,desc:x.nc.desc,risco:x.nc.risco,acao:x.nc.acao,leaderId:x.nc.leaderId,prazo:x.nc.prazo,fotos:x.nc.fotos.length}});
+  state=cur;
+  var st=blankState();
+  var src=cur.example?o:cur;
+  st.leaders=JSON.parse(JSON.stringify(src.leaders));
+  keep.forEach(function(k){if(src.meta[k]!==undefined)st.meta[k]=src.meta[k]});
+  ['objeto','objetoId','tag','local','condutor','condutorMat'].forEach(function(k){st.meta[k]=o.meta[k]||''});
+  st.meta.tipo='reinspecao';
+  st.mods=o.mods.filter(function(id){return !!modById(id)});presetMods(st.meta).forEach(function(id){if(st.mods.indexOf(id)<0)st.mods.push(id)});
+  st.ref={hid:h.hid,code:'RTI-'+String(o.meta.data||'').replace(/-/g,''),data:o.meta.data,tipo:o.meta.tipo,ncs:ncs};
+  state=st;renderAll();saveNow();
+  location.hash==='#inspecao'?route():(location.hash='#inspecao');
+}
+function openHist(h){
+  if(state&&state.id===h.hid){location.hash='#relatorio';return}
+  archive();
+  state=histClone(h);scope='all';renderAll();saveNow();
+  location.hash='#relatorio';
+}
+function renderHist(){
+  $('#hCount').textContent=hist.length?hist.length+(hist.length===1?' registro':' registros'):'';
+  var box=$('#hList');
+  if(!hist.length){box.innerHTML='<p class="h-empty">Nenhuma inspeção registrada ainda. Ao abrir o relatório ou voltar ao início, a inspeção fica salva aqui.</p>';return}
+  box.innerHTML=hist.map(function(h){
+    var m=h.sum,done=!m.pend;
+    return '<article class="hitem" data-h="'+esc(h.hid)+'"><div class="h-top"><b>'+esc(objL(m.objeto)+(m.objetoId&&m.objetoId.trim()?' — '+m.objetoId.trim():''))+'</b><span class="h-st '+(done?'done':'prog')+'">'+(done?'Concluída':'Em andamento')+'</span></div>'+
+     '<p class="h-meta">'+esc(fmtDate(m.data))+' · '+esc(tipoL(m.tipo))+(m.ref?' · reinspeção de '+esc(fmtDate(m.ref)):'')+'</p>'+
+     '<p class="h-meta"><b class="h-nc">'+m.nc+'</b> '+(m.nc===1?'não conformidade':'não conformidades')+(m.alto?' · '+m.alto+' de risco alto ou crítico':'')+' · '+m.aval+' de '+m.total+' itens avaliados</p>'+
+     '<div class="h-act"><button type="button" class="btn sm" data-act="reins">Reinspeção</button><button type="button" class="btn ghost sm" data-act="abrir">Abrir relatório</button><button type="button" class="btn ghost sm" data-act="excluir">Excluir</button></div></article>';
+  }).join('');
+}
+$('#hList').addEventListener('click',function(e){
+  var b=e.target.closest('[data-act]');if(!b)return;
+  var art=b.closest('[data-h]'),h=hist.filter(function(x){return x.hid===art.dataset.h})[0];if(!h)return;
+  var a=b.dataset.act;
+  if(a==='reins'){startReinspection(h)}
+  else if(a==='abrir'){openHist(h)}
+  else if(a==='excluir'){arm(b,'Confirmar: excluir do histórico',function(){hist=hist.filter(function(x){return x.hid!==h.hid});saveHist();renderHist();renderHome()})}
+});
+var findItem=function(id){return state.items.filter(function(i){return i.id===id})[0]};
+var leaderById=function(id){return state.leaders.filter(function(l){return l.id===id})[0]};
+var leaderLabel=function(l){return (l.nome||'Sem nome')+(l.cargo?' · '+l.cargo:'')};
+var modAvail=function(m){return !m.only||m.only.indexOf(state.meta.objeto)>-1};
+var modOn=function(id){var m=modById(id);return !!m&&modAvail(m)&&state.mods.indexOf(id)>-1};
+var activeMods=function(){var pr=PRESETS[presetKey(state.meta)]||[];return MODS.filter(function(m){return modOn(m.id)}).sort(function(a,b){var ia=pr.indexOf(a.id),ib=pr.indexOf(b.id);return (ia<0?99:ia)-(ib<0?99:ib)})};
+var regItems=function(){return state.items.filter(function(i){return !i.extra&&modOn(i.mod)})};
+var isBlank=function(){return !state.items.some(function(i){return i.status||i.extra})};
+
+/* ---------- inspeção: render ---------- */
+function leaderOptions(sel){return '<option value="">Selecionar liderança</option>'+state.leaders.map(function(l){return '<option value="'+esc(l.id)+'"'+(l.id===sel?' selected':'')+'>'+esc(leaderLabel(l))+'</option>'}).join('')}
+function ncHTML(it){
+  var n=it.nc,id=it.id;
+  return '<div class="nc">'+
+   '<div class="grid2"><div class="f"><label for="lo-'+id+'">Local específico</label><input id="lo-'+id+'" data-f="local" value="'+esc(n.local)+'" placeholder="Ex.: cais 2, corredor 4"></div>'+
+   '<div class="f"><span class="lbl" id="rl-'+id+'">Grau de risco</span><div class="risk" role="group" aria-labelledby="rl-'+id+'">'+RISKS.map(function(r){return '<button type="button" class="rk rk-'+r.k+'" data-act="risco" data-v="'+r.k+'" aria-pressed="'+(n.risco===r.k)+'">'+r.l+'</button>'}).join('')+'</div></div></div>'+
+   '<div class="f"><label for="de-'+id+'">Descrição da não conformidade</label><textarea id="de-'+id+'" data-f="desc" rows="3" placeholder="O que foi observado, onde e quantos casos.">'+esc(n.desc)+'</textarea></div>'+
+   '<div class="f"><label for="ct-'+id+'">Contenção imediata (se houver)</label><textarea id="ct-'+id+'" data-f="contencao" rows="2" placeholder="Ex.: área isolada, equipamento bloqueado.">'+esc(n.contencao)+'</textarea></div>'+
+   '<div class="f"><label for="ac-'+id+'">Recomendação ou ação corretiva</label><textarea id="ac-'+id+'" data-f="acao" rows="2">'+esc(n.acao)+'</textarea></div>'+
+   '<div class="grid2"><div class="f"><label for="ld-'+id+'">Liderança que apresenta o plano</label><select id="ld-'+id+'" data-f="leaderId">'+leaderOptions(n.leaderId)+'</select></div>'+
+   '<div class="f"><label for="pz-'+id+'">Prazo para correção</label><input id="pz-'+id+'" type="date" data-f="prazo" value="'+esc(n.prazo)+'"></div></div>'+
+   '<div><div class="ph-head"><span class="lbl">Registro fotográfico ('+n.fotos.length+')</span><div class="ph-btns">'+
+   '<label class="btn ghost sm"><input class="sr" type="file" accept="image/*" capture="environment" data-act="foto">Tirar foto</label>'+
+   '<label class="btn ghost sm"><input class="sr" type="file" accept="image/*" multiple data-act="foto">Da galeria</label></div></div>'+
+   '<div class="thumbs">'+n.fotos.map(function(f,i){return '<figure class="th"><img src="'+f+'" alt="Foto '+(i+1)+' da não conformidade"><button type="button" data-act="rmfoto" data-i="'+i+'" aria-label="Remover foto '+(i+1)+'">×</button></figure>'}).join('')+'</div></div>'+
+  '</div>';
+}
+function itemHTML(it){
+  var st=it.status;
+  if(it.extra){
+    return '<article class="item" data-id="'+it.id+'"><div class="it-head full"><div class="f grow"><label for="t-'+it.id+'">Item observado</label><input id="t-'+it.id+'" data-f="texto" value="'+esc(it.texto)+'" placeholder="Ex.: vazamento de óleo perto da doca"></div><button type="button" class="btn ghost sm" data-act="rmextra">Remover</button></div>'+ncHTML(it)+'</article>';
+  }
+  var seg='<div class="seg" role="group" aria-label="Situação do item">'+[['C','Conforme'],['NC','Não conforme'],['NA','N/A']].map(function(p){return '<button type="button" class="s s-'+p[0]+'" data-act="status" data-v="'+p[0]+'" aria-pressed="'+(st===p[0])+'">'+p[1]+'</button>'}).join('')+'</div>';
+  var pv=state.ref&&state.ref.ncs.filter(function(n){return n.itemId===it.id})[0];
+  var prev=pv?'<div class="prev"><b>Não conformidade na inspeção de '+esc(fmtDate(state.ref.data))+'</b> · risco '+esc(riskL(pv.risco))+(pv.local?' · '+esc(pv.local):'')+'<br>'+esc(pv.desc||'Sem descrição')+(pv.acao?'<br><i>Ação recomendada:</i> '+esc(pv.acao):'')+(pv.prazo?'<br><i>Prazo:</i> '+esc(fmtDate(pv.prazo)):'')+'</div>':'';
+  return '<article class="item" data-id="'+it.id+'"><p class="it-text">'+esc(it.texto)+'</p>'+prev+seg+(st==='NC'?ncHTML(it):'')+'</article>';
+}
+function renderChecklist(){
+  var mods=activeMods(),last='';
+  $('#checklist').innerHTML=mods.length?mods.map(function(m){
+    var its=state.items.filter(function(i){return !i.extra&&i.mod===m.id}),h='';
+    if(m.grupo&&m.grupo!==last){h='<h2 class="grp">'+esc(GRP[m.grupo])+'</h2>';last=m.grupo}
+    return h+'<section class="card cat" data-cat="'+m.id+'"><div class="cat-h"><h3>'+esc(m.nome)+'</h3><span class="nr">'+esc(m.nr)+'</span><span class="cat-count"></span></div>'+its.map(itemHTML).join('')+'</section>';
+  }).join(''):'<p class="empty card">Nenhum módulo selecionado. Escolha ao menos um módulo acima ou registre as não conformidades em Outras observações.</p>';
+  renderExtras();
+}
+function renderExtras(){$('#extras').innerHTML=state.items.filter(function(i){return i.extra}).map(itemHTML).join('')}
+function renderMods(){
+  $('#mods').innerHTML=MODS.filter(modAvail).map(function(m){return '<button type="button" class="chip" data-mod="'+m.id+'" aria-pressed="'+(state.mods.indexOf(m.id)>-1)+'">'+(m.grupo==='veiculo'?'Veículo: ':'')+esc(m.nome)+' <span class="n">'+esc(m.nr)+'</span></button>'}).join('');
+  $('#modsHint').textContent=activeMods().length+' selecionados · tocar para personalizar';
+}
+function replaceItem(it){
+  var old=$('.item[data-id="'+it.id+'"]');if(!old)return;
+  var tmp=document.createElement('div');tmp.innerHTML=itemHTML(it);old.replaceWith(tmp.firstElementChild);
+}
+function renderLeaders(){
+  var box=$('#leaders');
+  if(!state.leaders.length){box.innerHTML='<p class="empty">Nenhuma liderança cadastrada. Adicione quem deve receber as não conformidades e apresentar o plano de ação.</p>';return}
+  box.innerHTML=state.leaders.map(function(l){
+    var i=l.id;
+    return '<div class="leader" data-lid="'+esc(i)+'">'+
+     '<div class="f"><label for="ln-'+i+'">Nome</label><input id="ln-'+i+'" data-lf="nome" value="'+esc(l.nome)+'" autocomplete="off"></div>'+
+     '<div class="f"><label for="lc-'+i+'">Cargo ou setor</label><input id="lc-'+i+'" data-lf="cargo" value="'+esc(l.cargo)+'" autocomplete="off"></div>'+
+     '<div class="f"><label for="le-'+i+'">E-mail</label><input id="le-'+i+'" type="email" inputmode="email" data-lf="email" value="'+esc(l.email)+'" autocomplete="off"></div>'+
+     '<div class="f"><label for="lz-'+i+'">WhatsApp com DDD</label><input id="lz-'+i+'" type="tel" inputmode="tel" data-lf="zap" value="'+esc(l.zap)+'" placeholder="(91) 90000-0000" autocomplete="off"></div>'+
+     '<div class="f wide"><label for="lr-'+i+'">Área de responsabilidade</label><input id="lr-'+i+'" data-lf="resp" value="'+esc(l.resp||'')+'" autocomplete="off"></div>'+
+     '<button type="button" class="btn ghost sm" data-act="rmleader">Remover</button></div>';
+  }).join('');
+}
+function refreshSelects(){leadHint();
+  $$('select[data-f="leaderId"]').forEach(function(sel){
+    var it=findItem(sel.closest('.item').dataset.id);sel.innerHTML=leaderOptions(it&&it.nc?it.nc.leaderId:'');
+  });
+}
+function fillMeta(){
+  var tipo=$('#m-tipo'),objeto=$('#m-objeto');
+  if(!tipo.options.length){
+    tipo.innerHTML=TIPOS.map(function(t){return '<option value="'+t.k+'">'+esc(t.l)+'</option>'}).join('');
+    objeto.innerHTML=OBJ.map(function(o){return '<option value="'+o.k+'">'+esc(o.l)+'</option>'}).join('');
+  }
+  $$('[data-m]').forEach(function(el){el.value=state.meta[el.dataset.m]||''});
+  syncObjUI();
+}
+function syncObjUI(){
+  var cf=objCfg(),pk=cf.pessoa;
+  $('#cardCond').hidden=!pk;
+  $('#h-cond').textContent=pk==='vigilante'?'Dados do vigilante':'Dados do condutor';
+  $('#l-cond').textContent=pk==='vigilante'?'Nome do vigilante':'Nome do condutor';
+  $('#l-condMat').textContent=pk==='vigilante'?'Matrícula do vigilante':'Matrícula ou CNH do condutor';
+  $('#h-obj2').textContent=cf.tit;
+  $('#l-objetoId').textContent=cf.idl;
+  $('#f-tag').hidden=!cf.tag;
+  if(cf.tag)$('#l-tag').textContent=cf.tag;
+  $('#m-objetoId').placeholder=cf.ph;
+  leadHint();
+}
+function leadHint(){var l=leaderById(routeLeaderId());$('#leadHint').textContent=l?'Responsável: '+(l.nome||'sem nome')+' · tocar para editar':'tocar para editar'}
+
+function stats(){
+  var reg=regItems();
+  var C=reg.filter(function(i){return i.status==='C'}).length;
+  var ncReg=reg.filter(function(i){return i.status==='NC'}).length;
+  var NC=reg.concat(state.items.filter(function(i){return i.extra})).filter(function(i){return i.status==='NC'}).length;
+  var NA=reg.filter(function(i){return i.status==='NA'}).length;
+  var pend=reg.filter(function(i){return !i.status}).length;
+  var aval=C+ncReg;
+  return {C:C,NC:NC,NA:NA,pend:pend,aval:aval,total:reg.length,idx:aval?Math.round(C/aval*100):null,done:reg.length-pend};
+}
+function updateBanners(){
+  $('#exampleBanner').hidden=!state.example;
+  $('#newWrap').hidden=state.example||isBlank();
+}
+function renderRef(){
+  var r=state.ref,c=$('#refCard');
+  c.hidden=!r;
+  if(!r)return;
+  $('#refHint').textContent='Ref.: '+r.code+' · '+fmtDate(r.data);
+  $('#refList').innerHTML=r.ncs.length?r.ncs.map(function(n){
+    var k=refStatus(n);
+    return '<div class="refrow"><div><b>'+esc(n.title)+'</b><span>'+esc(riskL(n.risco))+(n.local?' · '+esc(n.local):'')+'</span></div><span class="rs rs-'+k+'">'+REFL[k]+'</span></div>';
+  }).join(''):'<p class="h-empty">A inspeção anterior não teve não conformidades registradas.</p>';
+}
+function updateProgress(){
+  var s=stats();renderRef();
+  $('#pgText').textContent=s.done+' de '+s.total+' itens avaliados';
+  $('#pgNC').textContent=s.NC+(s.NC===1?' não conformidade':' não conformidades');
+  $('#pgBar').style.width=(s.total?s.done/s.total*100:0)+'%';
+  $('#relBadge').textContent=s.NC?String(s.NC):'';
+  var reg=regItems();
+  $$('.cat[data-cat]').forEach(function(sec){
+    var its=reg.filter(function(i){return i.mod===sec.dataset.cat});
+    sec.querySelector('.cat-count').textContent=its.filter(function(i){return i.status}).length+'/'+its.length;
+  });
+  var ex=state.items.filter(function(i){return i.extra}).length;
+  $('#extCount').textContent=ex?String(ex):'';
+  $('#ctaText').textContent=s.pend?('Faltam '+s.pend+' itens do checklist. Você pode gerar o relatório mesmo assim.'):'Checklist completo. O relatório já está pronto para gerar.';
+  updateBanners();
+}
+function changed(){updateProgress();queueSave()}
+function renderAll(){fillMeta();renderMods();renderLeaders();renderChecklist();updateProgress()}
+
+/* ---------- fotos ---------- */
+function stamp(cx,w,h){
+  var d=new Date(),t=pad(d.getDate())+'/'+pad(d.getMonth()+1)+'/'+d.getFullYear()+' '+pad(d.getHours())+':'+pad(d.getMinutes());
+  var fs=Math.max(14,Math.round(Math.max(w,h)/48)),pd=Math.round(fs*.45);
+  cx.font='600 '+fs+'px sans-serif';cx.textBaseline='bottom';
+  var tw=cx.measureText(t).width;
+  cx.fillStyle='rgba(0,0,0,.6)';cx.fillRect(0,h-fs-pd*2,tw+pd*2,fs+pd*2);
+  cx.fillStyle='#fff';cx.fillText(t,pd,h-pd);
+}
+function compress(file){
+  return new Promise(function(res,rej){
+    var fr=new FileReader();
+    fr.onerror=function(){rej(new Error('leitura'))};
+    fr.onload=function(){
+      var img=new Image();
+      img.onerror=function(){rej(new Error('imagem'))};
+      img.onload=function(){
+        var w=img.naturalWidth,h=img.naturalHeight,sc=Math.min(1,1280/Math.max(w,h));w=Math.round(w*sc);h=Math.round(h*sc);
+        var c=document.createElement('canvas');c.width=w;c.height=h;var cx=c.getContext('2d');cx.drawImage(img,0,0,w,h);stamp(cx,w,h);
+        res(c.toDataURL('image/jpeg',0.72));
+      };
+      img.src=fr.result;
+    };
+    fr.readAsDataURL(file);
+  });
+}
+function addPhotos(it,files){
+  var room=8-it.nc.fotos.length;
+  if(room<=0){toast('Limite de 8 fotos por não conformidade.');return}
+  var take=files.slice(0,room);
+  Promise.all(take.map(function(f){return compress(f).catch(function(){return null})})).then(function(list){
+    var ok=list.filter(Boolean);
+    ok.forEach(function(d){it.nc.fotos.push(d)});
+    replaceItem(it);changed();
+    if(ok.length<files.length)toast(ok.length?'Algumas fotos não entraram (limite ou formato).':'Não foi possível ler a imagem.');
+    else toast(ok.length+(ok.length===1?' foto adicionada':' fotos adicionadas'));
+  });
+}
+
+/* ---------- eventos da inspeção ---------- */
+function onMeta(e){
+  var k=e.target.dataset&&e.target.dataset.m;if(!k)return;
+  var prev=routeLeaderId();
+  state.meta[k]=e.target.value;
+  if(k==='objeto'){
+    state.mods=presetMods(state.meta);
+    var next=routeLeaderId();
+    state.items.forEach(function(i){if(i.nc&&(!i.nc.leaderId||i.nc.leaderId===prev)&&leaderById(next))i.nc.leaderId=next});
+    syncObjUI();renderMods();renderChecklist();updateProgress();
+  }
+  queueSave();
+}
+document.addEventListener('input',onMeta);
+document.addEventListener('change',onMeta);
+$('#mods').addEventListener('click',function(e){
+  var b=e.target.closest('[data-mod]');if(!b)return;
+  var id=b.dataset.mod,i=state.mods.indexOf(id);
+  if(i>-1)state.mods.splice(i,1);else state.mods.push(id);
+  renderMods();renderChecklist();updateProgress();queueSave();
+  var nb=$('#mods [data-mod="'+id+'"]');if(nb)nb.focus({preventScroll:true});
+});
+$('#leaders').addEventListener('input',function(e){
+  var k=e.target.dataset.lf;if(!k)return;
+  var l=leaderById(e.target.closest('.leader').dataset.lid);if(!l)return;
+  l[k]=e.target.value;if(k==='nome'||k==='cargo')refreshSelects();queueSave();updateBanners();
+});
+$('#leaders').addEventListener('click',function(e){
+  var b=e.target.closest('[data-act="rmleader"]');if(!b)return;
+  var id=b.closest('.leader').dataset.lid;
+  arm(b,'Confirmar remoção',function(){
+    state.leaders=state.leaders.filter(function(l){return l.id!==id});
+    state.items.forEach(function(i){if(i.nc&&i.nc.leaderId===id)i.nc.leaderId=''});
+    renderLeaders();refreshSelects();queueSave();
+  });
+});
+$('#btnAddLeader').addEventListener('click',function(){
+  var l={id:uid('l'),nome:'',cargo:'',email:'',zap:''};state.leaders.push(l);renderLeaders();refreshSelects();queueSave();updateBanners();
+  var inp=$('#ln-'+l.id);if(inp)inp.focus();
+});
+$('#btnAddExtra').addEventListener('click',function(){
+  var it={id:uid('x'),mod:'',texto:'',extra:true,status:'NC',nc:newNC()};state.items.push(it);renderExtras();changed();
+  var inp=$('#t-'+it.id);if(inp)inp.focus();
+});
+var root=$('#checkRoot');
+root.addEventListener('click',function(e){
+  var b=e.target.closest('[data-act]');if(!b)return;
+  var art=b.closest('.item');if(!art)return;
+  var it=findItem(art.dataset.id);if(!it)return;
+  var a=b.dataset.act;
+  if(a==='status'){
+    it.status=it.status===b.dataset.v?'':b.dataset.v;
+    if(it.status==='NC'&&!it.nc)it.nc=newNC();
+    replaceItem(it);changed();
+    var nb=$('.item[data-id="'+it.id+'"] .s[aria-pressed="true"]')||$('.item[data-id="'+it.id+'"] .s');
+    if(nb)nb.focus({preventScroll:true});
+  }else if(a==='risco'){
+    it.nc.risco=b.dataset.v;$$('.rk',art).forEach(function(x){x.setAttribute('aria-pressed',String(x===b))});changed();
+  }else if(a==='rmfoto'){
+    it.nc.fotos.splice(+b.dataset.i,1);replaceItem(it);changed();
+  }else if(a==='rmextra'){
+    arm(b,'Confirmar remoção',function(){state.items=state.items.filter(function(x){return x.id!==it.id});renderExtras();changed()});
+  }
+});
+function onField(e){
+  var el=e.target,f=el.dataset.f;if(!f)return;
+  var art=el.closest('.item');if(!art)return;var it=findItem(art.dataset.id);if(!it)return;
+  if(f==='texto')it.texto=el.value;else if(it.nc)it.nc[f]=el.value;
+  queueSave();if(f==='texto')updateProgress();
+}
+root.addEventListener('input',onField);
+root.addEventListener('change',function(e){
+  var el=e.target;
+  if(el.dataset.act==='foto'){
+    var art=el.closest('.item'),it=art&&findItem(art.dataset.id),files=Array.prototype.slice.call(el.files||[]);
+    el.value='';if(it&&files.length)addPhotos(it,files);return;
+  }
+  onField(e);
+});
+$('#btnClear').addEventListener('click',function(){state=blankState();renderAll();queueSave();window.scrollTo(0,0);toast('Pronto. Preencha o tipo e o objeto da inspeção e cadastre as lideranças.')});
+$('#btnNew').addEventListener('click',function(e){arm(e.currentTarget,'Confirmar: apagar inspeção atual',function(){newInspection()})});
+
+/* ---------- relatório ---------- */
+function ncList(){
+  var n=0;
+  return state.items.filter(function(i){return i.status==='NC'&&(i.extra||modOn(i.mod)||!modById(i.mod))}).map(function(i){
+    n++;var nc=i.nc||newNC();
+    var m=i.extra?{nome:'Outras observações',nr:''}:(modById(i.mod)||{nome:'Item de versão anterior do checklist',nr:''});
+    return {code:'NC-'+pad(n),it:i,nc:nc,title:(i.texto||'').trim()||'Item sem título',cat:m};
+  });
+}
+function filterScope(list,sc){
+  if(sc==='all')return list;
+  if(sc==='_none')return list.filter(function(x){return !leaderById(x.nc.leaderId)});
+  return list.filter(function(x){return x.nc.leaderId===sc});
+}
+function sortRisk(list){return list.slice().sort(function(a,b){return (riskW(b.nc.risco)-riskW(a.nc.risco))||a.code.localeCompare(b.code)})}
+function scopeName(sc){if(sc==='all')return 'Visão geral';if(sc==='_none')return 'Sem liderança';var l=leaderById(sc);return l?(l.nome||'Liderança'):'Visão geral'}
+function repCode(){return 'RTI-'+String(state.meta.data||todayISO()).replace(/-/g,'')}
+function earliest(list){var d=list.map(function(x){return x.nc.prazo}).filter(Boolean).sort();return d.length?fmtDate(d[0]):'—'}
+function countRisk(list,k){return list.filter(function(x){return x.nc.risco===k}).length}
+function objDesc(){var m=state.meta;return objL(m.objeto)+(m.objetoId&&m.objetoId.trim()?' — '+m.objetoId.trim():'')}
+function company(){var m=state.meta;return [m.empresa,m.unidade].filter(Boolean).join(' — ')}
+function conclusion(list){
+  var s=stats(),crit=countRisk(list,'critico'),alto=countRisk(list,'alto');
+  if(!list.length)return 'Não foram identificadas não conformidades nos itens avaliados. Recomenda-se manter o monitoramento na periodicidade definida pela unidade.';
+  var t='Foram identificadas '+list.length+(list.length===1?' não conformidade':' não conformidades');
+  t+=list.length===s.NC?' em '+s.aval+' itens avaliados'+(s.idx!==null?' (índice de conformidade de '+s.idx+'%).':'.'):' sob responsabilidade desta liderança.';
+  if(crit)t+=' '+crit+(crit===1?' é de risco crítico e exige':' são de risco crítico e exigem')+' contenção imediata e prioridade máxima no plano de ação.';
+  else if(alto)t+=' '+alto+(alto===1?' é de risco alto e deve':' são de risco alto e devem')+' ser tratada'+(alto===1?'':'s')+' com prioridade.';
+  else t+=' Nenhuma é de risco alto ou crítico.';
+  return t;
+}
+function planHTML(list){
+  if(!list.length)return '<p>Sem não conformidades: nenhum plano de ação é necessário.</p>';
+  var rows=list.map(function(x){
+    var lead=leaderById(x.nc.leaderId);
+    var what=(x.nc.contencao&&x.nc.contencao.trim()?'<b>Contenção:</b> '+nl(x.nc.contencao)+'<br>':'')+(x.nc.acao&&x.nc.acao.trim()?nl(x.nc.acao):'Definir ação corretiva');
+    return '<tr><td class="code">'+x.code+'</td><td>'+what+'</td><td>'+esc(x.title)+'<br><span class="rep-risk r-'+esc(x.nc.risco)+'">'+esc(riskL(x.nc.risco))+'</span></td><td>'+(lead?esc(lead.nome||'Sem nome'):'Não definido')+'</td><td>'+val(x.nc.local)+'</td><td>'+esc(fmtDate(x.nc.prazo))+'</td><td class="'+((x.nc.como||'').trim()?'':'rep-fill')+'">'+nl(x.nc.como||'')+'</td><td class="'+((x.nc.st&&x.nc.st!=='aberta')||(x.nc.evid||'').trim()?'':'rep-fill')+'">'+(x.nc.st&&x.nc.st!=='aberta'?'<b>'+esc(PST[x.nc.st])+'</b>'+(x.nc.conclEm?' em '+esc(fmtDate(x.nc.conclEm)):'')+((x.nc.evid||'').trim()?'<br>':''):'')+nl(x.nc.evid||'')+'</td></tr>';
+  }).join('');
+  return '<div class="rep-tablewrap"><table class="rep-plan"><thead><tr><th>Cód.</th><th>O quê (ação)</th><th>Por quê</th><th>Quem</th><th>Onde</th><th>Quando</th><th>Como e recursos<br>(liderança)</th><th>Evidência e status<br>(liderança)</th></tr></thead><tbody>'+rows+'</tbody></table></div>';
+}
+function repHTML(sc){
+  var m=state.meta,s=stats(),all=ncList(),list=sortRisk(filterScope(all,sc)),L=leaderById(sc),h='',n=0;
+  var sec=function(t){n++;return '<h2>'+n+'. '+t+'</h2>'};
+  h+='<header class="rep-top"><img class="rep-logo" src="'+LOGO+'" alt="Minalba Brasil"><div><p class="rep-kicker">Relatório técnico de inspeção</p><h1>Inspeção de Segurança do Trabalho</h1><p class="rep-code">'+esc(repCode())+' · '+esc(company())+'</p></div></header>';
+  if(sc!=='all'){
+    h+='<div class="rep-dest"><dt>Destinado a</dt><dd><b>'+esc(L?L.nome||'Sem nome':'Sem liderança definida')+'</b>'+(L&&L.cargo?' · '+esc(L.cargo):'')+(L&&L.resp?'<br>Responsabilidade: '+esc(L.resp):'')+'</dd></div>';
+  }
+  h+=sec('Identificação da inspeção');
+  h+='<dl class="rep-ident">'+
+   '<div><dt>Empresa</dt><dd>'+val(m.empresa)+'</dd></div><div><dt>Unidade</dt><dd>'+val(m.unidade)+'</dd></div>'+
+   '<div><dt>Tipo de inspeção</dt><dd>'+esc(tipoL(m.tipo))+'</dd></div><div><dt>Data da inspeção</dt><dd>'+esc(fmtDate(m.data))+'</dd></div>'+
+   '<div><dt>Responsável pela inspeção</dt><dd>'+val(m.inspetor)+(m.registro?' · Matrícula '+esc(m.registro):'')+'</dd></div><div><dt>Cargo/função</dt><dd>'+val(m.acomp)+'</dd></div><div><dt>Liderança da área</dt><dd>'+areaLeaderHTML()+'</dd></div>'+(state.ref?'<div><dt>Inspeção de referência</dt><dd>'+esc(state.ref.code)+' · '+esc(fmtDate(state.ref.data))+'</dd></div>':'')+'</dl>';
+  var cf=objCfg(),pk=cf.pessoa;
+  h+='<h3 class="rep-sub">'+(isVeh()?'Dados do veículo':pk==='vigilante'?'Dados do posto':'Objeto inspecionado')+'</h3><dl class="rep-ident"><div><dt>'+(isVeh()?'Veículo':pk==='vigilante'?'Posto':'Objeto')+'</dt><dd>'+esc(objDesc())+'</dd></div>'+
+   (cf.tag&&m.tag&&m.tag.trim()?'<div><dt>'+esc(cf.tag)+'</dt><dd>'+val(m.tag)+'</dd></div>':'')+
+   '<div><dt>Local ou setor</dt><dd>'+val(m.local)+'</dd></div></dl>';
+  if(pk){var pn=pk==='vigilante'?'vigilante':'condutor';h+='<h3 class="rep-sub">Dados do '+pn+'</h3><dl class="rep-ident"><div><dt>Nome do '+pn+'</dt><dd>'+val(m.condutor)+'</dd></div><div><dt>'+(pk==='vigilante'?'Matrícula':'Matrícula ou CNH')+'</dt><dd>'+val(m.condutorMat)+'</dd></div></dl>'}
+  h+=sec('Objetivo e metodologia');
+  h+='<p>Verificar as condições de segurança de '+esc(objDesc())+(isVeh()?' e do condutor (documentação, aptidão, EPIs e acessórios de segurança)':pessoaKind()==='vigilante'?' e do vigilante (documentação, aptidão e EPIs)':'')+', por meio de inspeção visual e documental com checklist estruturado. Cada item foi classificado como conforme, não conforme ou não aplicável. As não conformidades receberam grau de risco, registro fotográfico e liderança responsável.</p>';
+  var mods=activeMods();
+  if(mods.length)h+='<p><b>Módulos avaliados:</b> '+mods.map(function(x){return (x.grupo?esc(GRP[x.grupo])+': ':'')+esc(x.nome)+' ('+esc(x.nr)+')'}).join('; ')+'.</p>';
+  h+='<p style="margin-top:8px"><b>Graus de risco</b></p><div class="rep-legend">'+RISKS.slice().reverse().map(function(r){return '<div><span class="rep-risk r-'+r.k+'">'+r.l+'</span><span>'+esc(r.d)+'</span></div>'}).join('')+'</div>';
+  h+=sec('Resultado');
+  if(sc==='all'){
+    h+='<div class="rep-tiles"><div class="rep-tile"><b>'+s.aval+'</b><span>itens avaliados de '+s.total+'</span></div><div class="rep-tile"><b>'+s.C+'</b><span>conformes</span></div><div class="rep-tile"><b>'+s.NC+'</b><span>não conformidades</span></div><div class="rep-tile"><b>'+(s.idx===null?'—':s.idx+'%')+'</b><span>índice de conformidade</span></div></div>';
+  }else{
+    var ca=countRisk(list,'critico')+countRisk(list,'alto');
+    h+='<div class="rep-tiles"><div class="rep-tile"><b>'+list.length+'</b><span>não conformidades sob sua responsabilidade</span></div><div class="rep-tile"><b>'+ca+'</b><span>de risco alto ou crítico</span></div><div class="rep-tile"><b style="font-size:20px;padding-top:6px">'+esc(earliest(list))+'</b><span>menor prazo de correção</span></div></div>';
+  }
+  var chips=RISKS.slice().reverse().filter(function(r){return countRisk(list,r.k)}).map(function(r){return '<span class="rep-risk r-'+r.k+'">'+r.l+' · '+countRisk(list,r.k)+'</span>'}).join('');
+  if(chips)h+='<div class="rep-risks">'+chips+'</div>';
+  h+='<p class="rep-concl"><b>Conclusão técnica.</b> '+esc(conclusion(list))+'</p>';
+
+  if(state.ref){
+    var rl=state.ref.ncs.filter(function(n){return sc==='all'||(sc==='_none'?!leaderById(n.leaderId):n.leaderId===sc)});
+    if(rl.length){
+      var cnt={ok:0,persiste:0,pendente:0};rl.forEach(function(n){var k=refStatus(n);if(cnt[k]!==undefined)cnt[k]++});
+      h+=sec('Verificação da inspeção anterior');
+      h+='<p>Reinspeção da inspeção '+esc(state.ref.code)+' de '+esc(fmtDate(state.ref.data))+': '+rl.length+(rl.length===1?' não conformidade verificada':' não conformidades verificadas')+', sendo '+cnt.ok+' regularizada(s), '+cnt.persiste+' persistente(s) e '+cnt.pendente+' ainda a verificar.</p>';
+      h+='<div class="rep-tablewrap"><table><thead><tr><th>Não conformidade anterior</th><th>Risco</th><th>Ação recomendada</th><th>Situação atual</th></tr></thead><tbody>'+rl.map(function(n){return '<tr><td>'+esc(n.title)+(n.local?'<br><small>'+esc(n.local)+'</small>':'')+'</td><td>'+esc(riskL(n.risco))+'</td><td>'+esc(n.acao||'—')+'</td><td><b>'+esc(REFL[refStatus(n)])+'</b></td></tr>'}).join('')+'</tbody></table></div>';
+    }
+  }
+  h+=sec('Não conformidades');
+  if(!list.length)h+='<p>Nenhuma não conformidade registrada para este envio.</p>';
+  list.forEach(function(x){
+    var lead=leaderById(x.nc.leaderId);
+    h+='<article class="rep-nc"><header><span class="rep-nccode">'+x.code+'</span><span class="rep-risk r-'+esc(x.nc.risco)+'">'+esc(riskL(x.nc.risco))+'</span></header>'+
+     '<h3>'+esc(x.title)+'</h3><p class="rep-ref">'+esc(x.cat.grupo?GRP[x.cat.grupo]+' · ':'')+esc(x.cat.nr?x.cat.nr+' · ':'')+esc(x.cat.nome)+'</p>'+
+     '<dl><div><dt>Local</dt><dd>'+val(x.nc.local)+'</dd></div><div><dt>Descrição</dt><dd>'+val(x.nc.desc)+'</dd></div>'+
+     (x.nc.contencao&&x.nc.contencao.trim()?'<div><dt>Contenção imediata</dt><dd>'+nl(x.nc.contencao)+'</dd></div>':'')+
+     '<div><dt>Recomendação</dt><dd>'+val(x.nc.acao)+'</dd></div>'+
+     '<div><dt>Liderança</dt><dd>'+(lead?esc(leaderLabel(lead)):'Não definida')+'</dd></div><div><dt>Prazo</dt><dd>'+esc(fmtDate(x.nc.prazo))+'</dd></div></dl>';
+    if(x.nc.fotos.length)h+='<div class="rep-photos">'+x.nc.fotos.map(function(f,i){return '<figure><img src="'+f+'" alt="Foto '+(i+1)+' de '+x.code+'"><figcaption>'+x.code+' · Foto '+(i+1)+'</figcaption></figure>'}).join('')+'</div>';
+    else h+='<p class="rep-nophoto">Sem registro fotográfico.</p>';
+    h+='</article>';
+  });
+
+  h+=sec('Plano de ação a ser apresentado pela liderança');
+  h+='<p>'+(sc==='all'?'As lideranças indicadas':'A liderança indicada')+' devem apresentar o plano de ação para as não conformidades sob sua responsabilidade até <b>'+esc(fmtDate(m.prazoPlano))+'</b>. Preencher as colunas “Como e recursos” e “Evidência e status”. Nas de risco crítico, registrar também a contenção imediata adotada.</p>';
+  h+=planHTML(list);
+  h+='<p style="margin-top:12px"><b>Próximos passos</b></p><ol><li>A liderança apresenta o plano de ação até '+esc(fmtDate(m.prazoPlano))+'.</li><li>O responsável pela inspeção valida o plano e acompanha a execução.</li><li>Reinspeção para verificar a eficácia das correções após o menor prazo ('+esc(earliest(list))+').</li></ol>';
+
+  if(sc==='all'){
+    var rows='';
+    state.leaders.forEach(function(l){
+      var mine=all.filter(function(x){return x.nc.leaderId===l.id});
+      if(mine.length)rows+='<tr><td>'+esc(leaderLabel(l))+'</td><td>'+mine.length+'</td><td>'+(countRisk(mine,'critico')+countRisk(mine,'alto'))+'</td><td>'+esc(earliest(mine))+'</td></tr>';
+    });
+    var orphan=all.filter(function(x){return !leaderById(x.nc.leaderId)});
+    if(orphan.length)rows+='<tr><td>Sem liderança definida</td><td>'+orphan.length+'</td><td>'+(countRisk(orphan,'critico')+countRisk(orphan,'alto'))+'</td><td>'+esc(earliest(orphan))+'</td></tr>';
+    if(rows)h+=sec('Distribuição por liderança')+'<div class="rep-tablewrap"><table><thead><tr><th>Liderança</th><th>NC</th><th>Alto ou crítico</th><th>Menor prazo</th></tr></thead><tbody>'+rows+'</tbody></table></div>';
+    var okHtml='';
+    mods.forEach(function(mo){
+      var ok=state.items.filter(function(i){return !i.extra&&i.mod===mo.id&&i.status==='C'});
+      if(ok.length)okHtml+='<h3 style="margin-top:8px">'+(mo.grupo?esc(GRP[mo.grupo])+': ':'')+esc(mo.nome)+' <span style="font-weight:400;color:var(--p-muted)">'+esc(mo.nr)+'</span></h3><ul>'+ok.map(function(i){return '<li>'+esc(i.texto)+'</li>'}).join('')+'</ul>';
+    });
+    h+=sec('Itens conformes')+(okHtml||'<p>Nenhum item marcado como conforme.</p>')+'<p>Não aplicáveis: '+s.NA+' · Não avaliados: '+s.pend+'</p>';
+    if(m.obs&&m.obs.trim())h+=sec('Observações gerais')+'<p>'+nl(m.obs)+'</p>';
+  }
+  h+='<div class="rep-sign"><div>'+(m.assResp?'<img class="rep-signimg" src="'+m.assResp+'" alt="Assinatura do responsável pela inspeção">':'')+'Responsável pela inspeção: '+esc(m.inspetor||'—')+(m.registro?' · Matrícula '+esc(m.registro):'')+'<br>'+esc(fmtDate(m.data))+'</div>'+
+     (sc!=='all'?'<div>Ciente e responsável pelo plano: '+esc(L?L.nome:'')+'<br>Data: ____/____/______</div>':'<div>'+(m.assCiencia?'<img class="rep-signimg" src="'+m.assCiencia+'" alt="Assinatura de ciência">':'')+'Ciência da gestão da unidade'+(m.ciencia&&m.ciencia.trim()?': '+esc(m.ciencia):'')+'<br>Data: ____/____/______</div>')+'</div>';
+  return h;
+}
+function fileDoc(sc){
+  var title='Relatório de inspeção de SST · '+repCode()+(sc==='all'?'':' · '+scopeName(sc));
+  return '<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+esc(title)+'</title>'+
+   '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Sans+Condensed:wght@500;600;700&family=IBM+Plex+Mono:wght@500&display=swap">'+
+   '<style>:root{'+PTOKENS+'}body{margin:0;background:#EEF0F6;padding:16px}'+REPORT_CSS+'\n.rep{max-width:880px;margin:0 auto;padding:32px}@media print{body{background:#fff;padding:0}.rep{padding:0}.rep-nc,.rep-plan tr{break-inside:avoid}}</style></head><body><main class="rep">'+repHTML(sc)+'</main></body></html>';
+}
+function plainText(sc){
+  var m=state.meta,L=leaderById(sc),all=ncList(),list=sortRisk(filterScope(all,sc));
+  var t='*RELATÓRIO DE INSPEÇÃO DE SST* · '+repCode()+'\n';
+  if(company())t+=company()+'\n';
+  t+='Tipo: '+tipoL(m.tipo)+' · Objeto: '+objDesc()+'\n';
+  if(pessoaKind()&&m.condutor)t+=(pessoaKind()==='vigilante'?'Vigilante: ':'Condutor: ')+m.condutor+(m.condutorMat?' ('+m.condutorMat+')':'')+'\n';
+  if(m.local)t+='Local: '+m.local+'\n';
+  t+='Data: '+fmtDate(m.data)+(m.inspetor?' · Responsável: '+m.inspetor:'')+'\n';
+  if(state.ref)t+='Reinspeção da inspeção de '+fmtDate(state.ref.data)+' ('+state.ref.code+'): '+state.ref.ncs.filter(function(n){return refStatus(n)==='ok'}).length+' de '+state.ref.ncs.length+' regularizadas\n';
+  if(sc==='all'){var s=stats();t+='Avaliados: '+s.aval+' · Conformes: '+s.C+' · Não conformes: '+s.NC+(s.idx!==null?' · Conformidade: '+s.idx+'%':'')+'\n'}
+  else if(L)t+='Destinado a: '+L.nome+(L.cargo?' ('+L.cargo+')':'')+'\n';
+  if(m.prazoPlano)t+='\n*Favor apresentar o plano de ação até '+fmtDate(m.prazoPlano)+'.*\n';
+  t+='\n*Não conformidades ('+list.length+')*\n';
+  list.forEach(function(x){
+    var lead=leaderById(x.nc.leaderId);
+    t+='\n*'+x.code+' · '+riskL(x.nc.risco).toUpperCase()+'* — '+x.title+(x.cat.nr?' ('+x.cat.nr+')':'')+'\n';
+    if(x.nc.local)t+='Local: '+x.nc.local+'\n';
+    if(x.nc.desc)t+=x.nc.desc+'\n';
+    if(x.nc.contencao)t+='Contenção: '+x.nc.contencao+'\n';
+    if(x.nc.acao)t+='Ação: '+x.nc.acao+'\n';
+    if(sc==='all'&&lead)t+='Liderança: '+lead.nome+'\n';
+    if(x.nc.prazo)t+='Prazo de correção: '+fmtDate(x.nc.prazo)+'\n';
+    if(x.nc.fotos.length)t+='Fotos: '+x.nc.fotos.length+' (no arquivo do relatório)\n';
+  });
+  t+='\nRelatório completo com fotos e plano de ação no arquivo anexo.';
+  return t;
+}
+function phoneOf(l){var d=String((l&&l.zap)||'').replace(/\D/g,'');if(!d)return '';if(d.length===10||d.length===11)d='55'+d;return d}
+function renderReportView(){
+  var all=ncList(),s=stats(),m=state.meta;
+  var chips=[{k:'all',l:'Visão geral',n:all.length}];
+  state.leaders.forEach(function(l){chips.push({k:l.id,l:l.nome||'Sem nome',n:all.filter(function(x){return x.nc.leaderId===l.id}).length})});
+  var none=all.filter(function(x){return !leaderById(x.nc.leaderId)}).length;
+  if(none)chips.push({k:'_none',l:'Sem liderança',n:none});
+  if(!chips.some(function(c){return c.k===scope}))scope='all';
+  $('#chips').innerHTML=chips.map(function(c){return '<button type="button" class="chip" data-scope="'+esc(c.k)+'" aria-pressed="'+(c.k===scope)+'">'+esc(c.l)+' <span class="n">'+c.n+'</span></button>'}).join('');
+  var notes=[];
+  if(none)notes.push(none+(none===1?' não conformidade está sem liderança responsável.':' não conformidades estão sem liderança responsável.')+' Volte à inspeção e escolha quem apresenta o plano.');
+  if(!state.leaders.length)notes.push('Cadastre ao menos uma liderança para gerar os envios individuais.');
+  if(!m.objetoId||!m.objetoId.trim())notes.push('Informe a identificação do objeto inspecionado para completar o relatório.');
+  if(!m.prazoPlano)notes.push('Defina o prazo para a liderança apresentar o plano de ação.');
+  if(s.pend)notes.push(s.pend+(s.pend===1?' item do checklist ainda não foi avaliado.':' itens do checklist ainda não foram avaliados.'));
+  $('#notes').innerHTML=notes.map(function(x){return '<p class="note">'+esc(x)+'</p>'}).join('');
+  $('#sheet').innerHTML=repHTML(scope);
+  updateActions();
+}
+function updateActions(){
+  $('#btnDl').hidden=!dlOk;
+  var L=leaderById(scope),text=plainText(scope),when=fmtDate(state.meta.data),all=ncList();
+  var subject='Inspeção de SST '+when+' · '+(state.meta.objetoId||objL(state.meta.objeto))+' · '+scopeName(scope);
+  var to=scope==='all'?state.leaders.filter(function(l){return l.email&&all.some(function(x){return x.nc.leaderId===l.id})}).map(function(l){return l.email}).join(','):(L&&L.email)||'';
+  var body=text.length>1500?text.slice(0,1500)+'…':text;
+  var cc=(state.meta.emailCopia||'').trim();
+  $('#btnMail').href='mailto:'+to+'?'+(cc?'cc='+encodeURIComponent(cc)+'&':'')+'subject='+encodeURIComponent(subject)+'&body='+encodeURIComponent(body);
+  $('#btnWa').href='https://wa.me/'+(scope==='all'?'':phoneOf(L))+'?text='+encodeURIComponent(text.slice(0,3500));
+  var d=$('#dest');d.innerHTML='';
+  if(to){d.appendChild(document.createTextNode('Para: '));var c=document.createElement('code');c.textContent=to;d.appendChild(c);
+    var b=document.createElement('button');b.type='button';b.className='btn ghost sm';b.textContent='Copiar e-mail';b.addEventListener('click',function(){copyText(to,'E-mail copiado')});d.appendChild(b)}
+  else d.textContent=scope==='all'?'Nenhuma liderança com e-mail e não conformidades. Cadastre o e-mail na aba Inspeção.':'Sem e-mail cadastrado para esta liderança. O botão de e-mail abre sem destinatário principal.';
+  if(cc){var p=document.createElement('span');p.appendChild(document.createTextNode(to?' · Cópia: ':'Cópia: '));var c2=document.createElement('code');c2.textContent=cc;p.appendChild(c2);d.appendChild(p)}
+}
+function copyText(t,msg){
+  return navigator.clipboard.writeText(t).then(function(){toast(msg||'Texto copiado')}).catch(function(){
+    var ta=$('#fallbackTa');$('#fallback').hidden=false;ta.value=t;ta.focus();ta.select();toast('Selecione o texto abaixo e copie.');
+  });
+}
+$('#chips').addEventListener('click',function(e){var b=e.target.closest('[data-scope]');if(!b)return;scope=b.dataset.scope;renderReportView()});
+function collapsePanel(){$('#relPanel').classList.add('collapsed');window.scrollTo(0,0)}
+$('#btnShowOpts').addEventListener('click',function(){$('#relPanel').classList.remove('collapsed')});
+$('#btnCopy').addEventListener('click',function(){$('#fallback').hidden=true;copyText(plainText(scope),'Texto copiado. Cole no WhatsApp ou no e-mail.')});
+function reportName(){return 'Inspecao-SST-'+slug(state.meta.objetoId||objL(state.meta.objeto))+(scope==='all'?'':'-'+slug(scopeName(scope)))+'-'+(state.meta.data||todayISO())+'.html'}
+$('#btnDl').addEventListener('click',function(){
+  saveFile(reportName(),fileDoc(scope),'text/html;charset=utf-8').then(function(){toast('Relatório salvo no aparelho.');collapsePanel()}).catch(function(){});
+});
+(function(){
+  try{
+    var test=new File(['x'],'a.html',{type:'text/html'});
+    if(navigator.canShare&&navigator.canShare({files:[test]}))$('#btnShare').hidden=false;
+  }catch(e){}
+})();
+$('#btnPdf').addEventListener('click',function(){collapsePanel();setTimeout(function(){window.print()},150)});
+$('#btnShare').addEventListener('click',function(){
+  var f=new File([fileDoc(scope)],reportName(),{type:'text/html'});
+  navigator.share({files:[f],title:'Relatório de inspeção de SST · '+scopeName(scope)}).then(collapsePanel).catch(function(err){if(err&&err.name!=='AbortError')toast('Não foi possível compartilhar. Use Baixar relatório.')});
+});
+
+/* ---------- ajustes do checklist ---------- */
+var APP_VER='2.0',CKEY='inspecao-sst-minalba-cfg-v1',CFG={off:{},edit:{},add:{}};
+var ORIG=MODS.map(function(m){return m.itens.slice()});
+function applyCfg(){
+  MODS.forEach(function(m,mi){
+    var a=ORIG[mi].slice();
+    (CFG.add[m.id]||[]).forEach(function(t){a.push(t)});
+    m.itens=a.map(function(t,i){var e=CFG.edit[m.id+'-'+i];return e&&e.trim()?e.trim():t});
+    m.off=CFG.off[m.id]||[];
+  });
+}
+function loadCfg(){
+  return store.get(CKEY).then(function(raw){
+    try{var c=raw?JSON.parse(raw):null;if(c)CFG={off:c.off||{},edit:c.edit||{},add:c.add||{}}}catch(e){}
+    applyCfg();
+  }).catch(applyCfg);
+}
+function saveCfg(){return store.set(CKEY,JSON.stringify(CFG))}
+function cfgApplied(){applyCfg();mergeItems(state);renderChecklist();updateProgress();queueSave();saveCfg()}
+function renderCfg(){
+  var sel=$('#cfgMod');
+  if(!sel.options.length)sel.innerHTML=MODS.map(function(m){return '<option value="'+m.id+'">'+esc((m.grupo?GRP[m.grupo]+': ':'')+m.nome)+'</option>'}).join('');
+  if(!sel.dataset.init){sel.dataset.init='1';var am=activeMods()[0];if(am)sel.value=am.id}
+  var mi=MODS.map(function(m){return m.id}).indexOf(sel.value||MODS[0].id),m=MODS[mi];
+  $('#cfgItems').innerHTML=m.itens.map(function(t,i){
+    var off=m.off.indexOf(i)>-1;
+    return '<div class="cfgrow"><label class="cfgon"><input type="checkbox" data-ci="'+i+'" data-ca="on"'+(off?'':' checked')+' aria-label="Item ativo"></label><textarea rows="2" data-ci="'+i+'" data-ca="txt" aria-label="Texto do item">'+esc(t)+'</textarea>'+(i>=ORIG[mi].length?'<span class="tagnew">item novo</span>':'')+'</div>';
+  }).join('');
+  $('#btnExport').hidden=!dlOk;
+  $('#cfgVer').textContent='Versão '+APP_VER+' · Minalba Brasil, Filial Belém';
+  var el=$('#cfgStore');el.textContent='';
+  try{if(navigator.storage&&navigator.storage.estimate)navigator.storage.estimate().then(function(e){el.textContent='Espaço usado neste aparelho: '+(e.usage/1048576).toFixed(1)+' MB'+(e.quota?' de '+Math.round(e.quota/1048576)+' MB':'')+'.'})}catch(x){}
+}
+$('#cfgMod').addEventListener('change',renderCfg);
+$('#cfgItems').addEventListener('change',function(e){
+  var el=e.target,i=+el.dataset.ci,a=el.dataset.ca;if(a===undefined)return;
+  var mi=MODS.map(function(m){return m.id}).indexOf($('#cfgMod').value),m=MODS[mi],id=m.id;
+  if(a==='on'){
+    var off=(CFG.off[id]||[]).filter(function(x){return x!==i});
+    if(!el.checked)off.push(i);
+    if(off.length)CFG.off[id]=off;else delete CFG.off[id];
+  }else{
+    var v=el.value.trim();
+    if(!v||v===ORIG[mi][i]||i>=ORIG[mi].length&&false)delete CFG.edit[id+'-'+i];else CFG.edit[id+'-'+i]=v;
+    if(!v)el.value=m.itens[i];
+  }
+  cfgApplied();
+  if(a==='txt')toast('Item atualizado.');
+});
+$('#cfgAdd').addEventListener('click',function(){
+  var t=$('#cfgNew').value.trim();if(!t){toast('Escreva o texto do item.');return}
+  var id=$('#cfgMod').value;(CFG.add[id]=CFG.add[id]||[]).push(t);
+  $('#cfgNew').value='';cfgApplied();renderCfg();toast('Item adicionado ao bloco.');
+});
+$('#cfgReset').addEventListener('click',function(e){
+  arm(e.currentTarget,'Confirmar: restaurar padrão',function(){CFG={off:{},edit:{},add:{}};cfgApplied();renderCfg();toast('Checklist restaurado ao padrão.')});
+});
+
+/* ---------- backup ---------- */
+$('#btnExport').addEventListener('click',function(){
+  archive();flushHist();
+  var data={app:'inspecao-sst-minalba',ver:APP_VER,exportedAt:new Date().toISOString(),state:state,hist:hist,cfg:CFG};
+  saveFile('Backup-Inspecao-SST-'+todayISO()+'.json',JSON.stringify(data),'application/json').then(function(){toast('Backup salvo.')}).catch(function(){});
+});
+$('#fileImport').addEventListener('change',function(e){
+  var f=e.target.files[0];e.target.value='';if(!f)return;
+  var fr=new FileReader();
+  fr.onerror=function(){toast('Não foi possível ler o arquivo.')};
+  fr.onload=function(){
+    try{
+      var d=JSON.parse(fr.result);
+      if(!d||d.app!=='inspecao-sst-minalba')throw new Error('formato');
+      var by={};hist.concat(Array.isArray(d.hist)?d.hist:[]).forEach(function(h){if(h&&h.hid&&h.state&&(!by[h.hid]||h.savedAt>by[h.hid].savedAt))by[h.hid]=h});
+      hist=Object.keys(by).map(function(k){return by[k]}).sort(function(a,b){return b.savedAt-a.savedAt}).slice(0,HMAX);
+      if(d.cfg){CFG={off:d.cfg.off||{},edit:d.cfg.edit||{},add:d.cfg.add||{}};applyCfg();saveCfg()}
+      if(isBlank()&&valid(d.state)){state=fix(d.state)}else{mergeItems(state)}
+      renderAll();saveNow();saveHist();renderCfg();
+      toast('Backup importado: '+hist.length+(hist.length===1?' inspeção no histórico.':' inspeções no histórico.'));
+    }catch(err){toast('Arquivo inválido. Use um backup exportado por este app.')}
+  };
+  fr.readAsText(f);
+});
+
+/* ---------- ações corretivas ---------- */
+var aSt='abertas',aLead='',PST={aberta:'Aberta',andamento:'Em andamento',concluida:'Concluída'};
+function withState(st,fn){var sv=state;state=st;try{return fn()}finally{state=sv}}
+function plansAll(){var out=[];hist.forEach(function(h){withState(h.state,function(){ncList().forEach(function(x){out.push({h:h,x:x})})})});return out}
+function pst(n){return n.st||'aberta'}
+function venc(n){return !!n.prazo&&n.prazo<todayISO()&&pst(n)!=='concluida'}
+function leaderNameIn(h,id){var l=h.state.leaders.filter(function(x){return x.id===id})[0];return l?(l.nome||'Sem nome'):'Sem liderança'}
+function pMatch(p,f){var n=p.x.nc,st=pst(n);return f==='abertas'?st!=='concluida':f==='vencidas'?venc(n):f==='concluidas'?st==='concluida':true}
+function aFiltered(){
+  return plansAll().filter(function(p){return (!aLead||p.x.nc.leaderId===aLead)&&pMatch(p,aSt)}).sort(function(a,b){
+    return (venc(b.x.nc)-venc(a.x.nc))||(riskW(b.x.nc.risco)-riskW(a.x.nc.risco))||String(a.x.nc.prazo||'9').localeCompare(String(b.x.nc.prazo||'9'));
+  });
+}
+function planTarget(hid,itemId){var h=hist.filter(function(x){return x.hid===hid})[0];return {h:h,it:h&&h.state.items.filter(function(i){return i.id===itemId})[0]}}
+function setPlan(hid,itemId,patch,now){
+  var t=planTarget(hid,itemId);if(!t.it||!t.it.nc)return;
+  Object.keys(patch).forEach(function(k){t.it.nc[k]=patch[k]});
+  t.it.nc.auto=false;
+  if(state&&state.id===hid){var li=findItem(itemId);if(li&&li.nc){Object.keys(patch).forEach(function(k){li.nc[k]=patch[k]});li.nc.auto=false;queueSave()}}
+  if(now){clearTimeout(histT);histT=0;saveHist()}else{clearTimeout(histT);queueHist()}
+}
+function cobrancaText(list){
+  var t='*PENDÊNCIAS DE AÇÕES CORRETIVAS* · Minalba Brasil, Filial Belém\n'+fmtDate(todayISO())+'\n';
+  list.forEach(function(p,i){
+    var n=p.x.nc,m=p.h.sum;
+    t+='\n'+(i+1)+'. '+(venc(n)?'[VENCIDA] ':'')+riskL(n.risco).toUpperCase()+' · '+p.x.title+'\n   '+objL(m.objeto)+(m.objetoId&&m.objetoId.trim()?' — '+m.objetoId.trim():'')+(n.local?' · '+n.local:'')+'\n   Prazo: '+fmtDate(n.prazo)+' · Situação: '+PST[pst(n)]+'\n';
+  });
+  return t+'\nFavor atualizar o andamento e enviar a evidência da correção.';
+}
+function renderAcoes(){
+  var base=plansAll(),names={};
+  state.leaders.forEach(function(l){names[l.id]=l.nome||'Sem nome'});
+  base.forEach(function(p){var id=p.x.nc.leaderId;if(id&&!names[id])names[id]=leaderNameIn(p.h,id)});
+  var ids=Object.keys(names);
+  if(aLead&&ids.indexOf(aLead)<0)aLead='';
+  $('#aLead').innerHTML='<option value="">Todas as lideranças</option>'+ids.map(function(id){return '<option value="'+esc(id)+'"'+(id===aLead?' selected':'')+'>'+esc(names[id])+'</option>'}).join('');
+  var scoped=base.filter(function(p){return !aLead||p.x.nc.leaderId===aLead});
+  var F=[['abertas','Abertas'],['vencidas','Vencidas'],['concluidas','Concluídas'],['todas','Todas']];
+  $('#aFilter').innerHTML=F.map(function(f){return '<button type="button" class="chip" data-f="'+f[0]+'" aria-pressed="'+(aSt===f[0])+'">'+f[1]+' <span class="n">'+scoped.filter(function(p){return pMatch(p,f[0])}).length+'</span></button>'}).join('');
+  var list=aFiltered();
+  $('#aCount').textContent=list.length+(list.length===1?' item':' itens');
+  $('#aList').innerHTML=list.length?list.map(planCard).join(''):'<section class="card"><p class="h-empty">'+(base.length?'Nenhum item neste filtro.':'Ainda não há não conformidades registradas. Elas aparecem aqui depois da primeira inspeção.')+'</p></section>';
+  var L=state.leaders.filter(function(l){return l.id===aLead})[0],txt=cobrancaText(list.filter(function(p){return pst(p.x.nc)!=='concluida'}));
+  $('#aWa').href='https://wa.me/'+(L?phoneOf(L):'')+'?text='+encodeURIComponent(txt.slice(0,3500));
+}
+function planCard(p){
+  var n=p.x.nc,s=pst(n),m=p.h.sum,v=venc(n),ev=n.evFotos||[];
+  var seg=[['aberta','Aberta','s-NC'],['andamento','Em andamento','s-NA'],['concluida','Concluída','s-C']].map(function(b){return '<button type="button" class="s '+b[2]+'" data-act="pst" data-v="'+b[0]+'" aria-pressed="'+(s===b[0])+'">'+b[1]+'</button>'}).join('');
+  return '<article class="card plan" data-h="'+esc(p.h.hid)+'" data-i="'+esc(p.x.it.id)+'">'+
+   '<div class="h-top"><b>'+esc(p.x.title)+'</b><span class="pr pr-'+esc(n.risco)+'">'+esc(riskL(n.risco))+'</span></div>'+
+   '<p class="h-meta">'+esc(objL(m.objeto)+(m.objetoId&&m.objetoId.trim()?' — '+m.objetoId.trim():''))+' · inspeção de '+esc(fmtDate(m.data))+(n.local?' · '+esc(n.local):'')+'</p>'+
+   (n.desc?'<p class="pl-desc">'+esc(n.desc)+'</p>':'')+(n.acao?'<p class="pl-desc"><i>Recomendação:</i> '+esc(n.acao)+'</p>':'')+
+   '<p class="h-meta">Liderança: <b>'+esc(leaderNameIn(p.h,n.leaderId))+'</b> · Prazo: <b class="'+(v?'late':'')+'">'+esc(fmtDate(n.prazo))+(v?' (vencido)':'')+'</b></p>'+
+   '<div class="seg" role="group" aria-label="Situação da ação">'+seg+'</div>'+
+   '<div class="f"><span class="lbl">Como e recursos</span><textarea rows="2" data-pf="como" aria-label="Como e recursos">'+esc(n.como||'')+'</textarea></div>'+
+   '<div class="f"><span class="lbl">Evidência e observações</span><textarea rows="2" data-pf="evid" aria-label="Evidência e observações">'+esc(n.evid||'')+'</textarea></div>'+
+   (s==='concluida'?'<div class="f"><span class="lbl">Concluída em</span><input type="date" data-pf="conclEm" value="'+esc(n.conclEm||'')+'" aria-label="Data de conclusão"></div>':'')+
+   '<div><div class="ph-head"><span class="lbl">Fotos da correção ('+ev.length+')</span><div class="ph-btns"><label class="btn ghost sm"><input class="sr" type="file" accept="image/*" capture="environment" data-act="evfoto">Tirar foto</label><label class="btn ghost sm"><input class="sr" type="file" accept="image/*" multiple data-act="evfoto">Da galeria</label></div></div>'+
+   '<div class="thumbs">'+ev.map(function(f,i){return '<figure class="th"><img src="'+f+'" alt="Foto da correção '+(i+1)+'"><button type="button" data-act="rmev" data-j="'+i+'" aria-label="Remover foto '+(i+1)+'">×</button></figure>'}).join('')+'</div></div>'+
+   '</article>';
+}
+$('#aFilter').addEventListener('click',function(e){var b=e.target.closest('[data-f]');if(!b)return;aSt=b.dataset.f;renderAcoes()});
+$('#aLead').addEventListener('change',function(e){aLead=e.target.value;renderAcoes()});
+$('#aCopy').addEventListener('click',function(){copyText(cobrancaText(aFiltered().filter(function(p){return pst(p.x.nc)!=='concluida'})),'Cobrança copiada. Cole no WhatsApp ou no e-mail.')});
+function planOf(el){var a=el.closest('.plan');if(!a)return null;var t=planTarget(a.dataset.h,a.dataset.i);return t.it&&t.it.nc?{hid:a.dataset.h,id:a.dataset.i,nc:t.it.nc}:null}
+$('#aList').addEventListener('click',function(e){
+  var b=e.target.closest('[data-act]');if(!b)return;var p=planOf(b);if(!p)return;
+  if(b.dataset.act==='pst'){var v=b.dataset.v;setPlan(p.hid,p.id,{st:v,conclEm:v==='concluida'?(p.nc.conclEm||todayISO()):''},true);renderAcoes()}
+  else if(b.dataset.act==='rmev'){var ev=(p.nc.evFotos||[]).slice();ev.splice(+b.dataset.j,1);setPlan(p.hid,p.id,{evFotos:ev},true);renderAcoes()}
+});
+$('#aList').addEventListener('change',function(e){
+  var b=e.target.closest('[data-act="evfoto"]');if(!b)return;var p=planOf(b);if(!p)return;
+  var files=Array.prototype.slice.call(b.files);b.value='';
+  var ev=(p.nc.evFotos||[]).slice(),room=3-ev.length;
+  if(room<=0){toast('Limite de 3 fotos por correção.');return}
+  Promise.all(files.slice(0,room).map(function(f){return compress(f).catch(function(){return null})})).then(function(l){
+    l.filter(Boolean).forEach(function(d){ev.push(d)});setPlan(p.hid,p.id,{evFotos:ev},true);renderAcoes();toast('Foto da correção adicionada.');
+  });
+});
+$('#aList').addEventListener('input',function(e){
+  var k=e.target.dataset.pf;if(!k)return;var p=planOf(e.target);if(!p)return;
+  var patch={};patch[k]=e.target.value;setPlan(p.hid,p.id,patch,false);
+});
+
+/* ---------- painel de indicadores ---------- */
+function barsHTML(title,rows,cls){
+  if(!rows.length)return '';
+  var mx=Math.max.apply(null,rows.map(function(r){return r.n}))||1;
+  return '<div class="hb"><h3>'+esc(title)+'</h3>'+rows.map(function(r){return '<div class="hbr"><span>'+esc(r.l)+'</span><div class="hbt"><i style="width:'+Math.round(r.n/mx*100)+'%;'+(r.c?'background:'+r.c:'')+'"></i></div><b>'+esc(r.t!==undefined?r.t:r.n)+'</b></div>'}).join('')+'</div>';
+}
+function renderPainel(){
+  var days=+$('#pPer').value,cut=days?isoOf(new Date(Date.now()-days*864e5)):'';
+  var hs=hist.filter(function(h){return !cut||(h.state.meta.data||'')>=cut});
+  $('#pHint').textContent=hs.length+(hs.length===1?' inspeção':' inspeções');
+  if(!hs.length){$('#pBody').innerHTML='<p class="h-empty">Sem inspeções registradas no período.</p>';return}
+  var nc=0,open=0,late=0,done=0,byRisk={},byObj={},byLead={},byMon={},rec={},cs=0,ca=0;
+  hs.forEach(function(h){
+    withState(h.state,function(){
+      var st=stats(),mon=(h.state.meta.data||'').slice(0,7);
+      cs+=st.C;ca+=st.aval;
+      if(mon){byMon[mon]=byMon[mon]||{c:0,a:0};byMon[mon].c+=st.C;byMon[mon].a+=st.aval}
+      var o=objL(h.state.meta.objeto);byObj[o]=byObj[o]||0;
+      ncList().forEach(function(x){
+        nc++;byObj[o]++;
+        var n=x.nc,s=pst(n);
+        if(s==='concluida')done++;else{open++;byRisk[n.risco]=(byRisk[n.risco]||0)+1;var ln=leaderNameIn(h,n.leaderId);byLead[ln]=(byLead[ln]||0)+1}
+        if(venc(n))late++;
+        if(!x.it.extra)rec[x.title]=(rec[x.title]||0)+1;
+      });
+    });
+  });
+  var kp=function(b,l){return '<div class="kpi"><b>'+b+'</b><span>'+l+'</span></div>'};
+  var h='<div class="kpis">'+kp(hs.length,'inspeções no período')+kp(ca?Math.round(cs/ca*100)+'%':'—','conformidade geral')+kp(open,'ações abertas')+kp('<i'+(late?' class="late"':'')+'>'+late+'</i>','ações vencidas')+kp(nc,'não conformidades')+kp(nc?Math.round(done/nc*100)+'%':'—','ações concluídas')+'</div>';
+  h+=barsHTML('Ações abertas por risco',RISKS.slice().reverse().filter(function(r){return byRisk[r.k]}).map(function(r){return {l:r.l,n:byRisk[r.k],c:'var(--r-'+r.k+')'}}));
+  h+=barsHTML('Ações abertas por liderança',Object.keys(byLead).map(function(k){return {l:k,n:byLead[k]}}).sort(function(a,b){return b.n-a.n}));
+  h+=barsHTML('Não conformidades por área ou objeto',Object.keys(byObj).filter(function(k){return byObj[k]}).map(function(k){return {l:k,n:byObj[k]}}).sort(function(a,b){return b.n-a.n}).slice(0,8));
+  var mm=Object.keys(byMon).sort().slice(-6).map(function(k){var p=byMon[k].a?Math.round(byMon[k].c/byMon[k].a*100):0;return {l:k.slice(5)+'/'+k.slice(0,4),n:p,t:p+'%'}});
+  h+=barsHTML('Conformidade por mês',mm);
+  var rc=Object.keys(rec).filter(function(k){return rec[k]>1}).map(function(k){return {l:k,n:rec[k]}}).sort(function(a,b){return b.n-a.n}).slice(0,5);
+  h+=rc.length?barsHTML('Itens que mais se repetem',rc):'<p class="h-help">Nenhum item se repetiu em mais de uma inspeção no período.</p>';
+  $('#pBody').innerHTML=h;
+}
+$('#pPer').addEventListener('change',renderPainel);
+
+/* ---------- assinaturas ---------- */
+var SIGN={assResp:'#sgResp',assCiencia:'#sgCien'};
+function drawSign(key){
+  var c=$(SIGN[key]),r=c.getBoundingClientRect();if(!r.width)return;
+  var d=Math.min(2,window.devicePixelRatio||1);
+  c.width=Math.round(r.width*d);c.height=Math.round(r.height*d);
+  var x=c.getContext('2d');x.setTransform(d,0,0,d,0,0);x.clearRect(0,0,r.width,r.height);
+  var src=state.meta[key];
+  if(src){var im=new Image();im.onload=function(){x.drawImage(im,0,0,r.width,r.height)};im.src=src}
+}
+function drawSigns(){Object.keys(SIGN).forEach(drawSign)}
+Object.keys(SIGN).forEach(function(key){
+  var c=$(SIGN[key]),on=false,x;
+  function pos(e){var r=c.getBoundingClientRect();return [e.clientX-r.left,e.clientY-r.top]}
+  c.addEventListener('pointerdown',function(e){
+    on=true;c.setPointerCapture(e.pointerId);x=c.getContext('2d');x.lineWidth=2.4;x.lineCap='round';x.lineJoin='round';x.strokeStyle='#14192E';
+    var p=pos(e);x.beginPath();x.moveTo(p[0],p[1]);x.lineTo(p[0]+.1,p[1]+.1);x.stroke();e.preventDefault();
+  });
+  c.addEventListener('pointermove',function(e){if(!on)return;var p=pos(e);x.lineTo(p[0],p[1]);x.stroke();x.beginPath();x.moveTo(p[0],p[1])});
+  function end(){if(!on)return;on=false;state.meta[key]=c.toDataURL('image/png');queueSave()}
+  c.addEventListener('pointerup',end);c.addEventListener('pointercancel',end);
+});
+$('#cardSign').addEventListener('click',function(e){
+  var b=e.target.closest('[data-sg]');if(!b)return;
+  state.meta[b.dataset.sg]='';drawSign(b.dataset.sg);queueSave();
+});
+window.addEventListener('resize',function(){if(!$('#v-inspecao').hidden)drawSigns()});
+
+/* ---------- navegação ---------- */
+function newInspection(){
+  archive();
+  var old=state,keep=['empresa','unidade','inspetor','registro','acomp','emailCopia','assResp'];
+  state=blankState();
+  if(!old.example){state.leaders=old.leaders;keep.forEach(function(k){if(old.meta[k]!==undefined)state.meta[k]=old.meta[k]})}
+  renderAll();saveNow();
+  if(location.hash==='#inspecao'){route()}else{location.hash='#inspecao'}
+}
+function renderHome(){
+  var started=!isBlank(),s=stats();
+  $('#actContinue').hidden=!started;
+  $('#actReport').hidden=!started;
+  if(started){
+    $('#contInfo').textContent=(state.example?'Exemplo · ':'')+objL(state.meta.objeto)+' · '+fmtDate(state.meta.data)+' · '+s.done+' de '+s.total+' itens avaliados';
+    $('#repInfo').textContent=s.NC+(s.NC===1?' não conformidade':' não conformidades')+' · baixar, compartilhar ou enviar às lideranças';
+  }
+  $('#histInfo').textContent=hist.length?hist.length+(hist.length===1?' inspeção registrada':' inspeções registradas')+' · reinspeção e consulta':'Ainda sem registros · as inspeções ficam salvas aqui';
+  var pl=plansAll(),ab=pl.filter(function(p){return pst(p.x.nc)!=='concluida'}).length,vc=pl.filter(function(p){return venc(p.x.nc)}).length;
+  $('#acoInfo').textContent=pl.length?ab+(ab===1?' ação aberta':' ações abertas')+(vc?' · '+vc+(vc===1?' vencida':' vencidas'):''):'Prazos, andamento e evidências das correções';
+  $('#actAco').classList.toggle('alert',vc>0);
+  $('#coverVer').textContent='Versão '+APP_VER;
+  var vt=$$('#coverGrid .tile').filter(function(t){return !t.hidden});
+  vt.forEach(function(t){t.classList.remove('wide')});
+  if(vt.length%2)vt[vt.length-1].classList.add('wide');
+  $('#newConfirm').hidden=true;
+}
+$('#actNew').addEventListener('click',function(){
+  if(!isBlank()&&!state.example){$('#newConfirm').hidden=false;$('#btnNewYes').focus()}else newInspection();
+});
+$('#btnNewYes').addEventListener('click',newInspection);
+$('#btnNewNo').addEventListener('click',function(){$('#newConfirm').hidden=true;$('#actNew').focus()});
+$('#actContinue').addEventListener('click',function(){location.hash='#inspecao'});
+$('#actReport').addEventListener('click',function(){location.hash='#relatorio'});
+$('#actAco').addEventListener('click',function(){location.hash='#acoes'});
+$('#actPai').addEventListener('click',function(){location.hash='#painel'});
+$('#actCfg').addEventListener('click',function(){location.hash='#config'});
+$('#actHist').addEventListener('click',function(){location.hash='#historico'});
+$('#actLeaders').addEventListener('click',function(){location.hash='#liderancas'});
+$('#actExample').addEventListener('click',function(){state=exampleState();renderAll();queueSave();location.hash='#inspecao'});
+$('#coverLogo').src=LOGO;
+var VIEWS={'#relatorio':'relatorio','#inspecao':'inspecao','#liderancas':'liderancas','#historico':'historico','#acoes':'acoes','#painel':'painel','#config':'config'};
+var TABS={inicio:'',inspecao:'t-insp',liderancas:'t-insp',relatorio:'t-rel',historico:'t-his',acoes:'t-aco',painel:'t-pai',config:'t-cfg'};
+function route(){
+  var v=VIEWS[location.hash]||'inicio';
+  document.body.className='v-'+v;
+  $('#v-inicio').hidden=v!=='inicio';
+  $('header.top').hidden=v==='inicio';
+  $('main').hidden=v==='inicio';
+  $('#v-inspecao').hidden=!(v==='inspecao'||v==='liderancas');
+  $('#v-inspecao').classList.toggle('only-leaders',v==='liderancas');
+  ['relatorio','historico','acoes','painel','config'].forEach(function(k){$('#v-'+k).hidden=v!==k});
+  if(v!=='inspecao')flushHist();
+  if(v==='relatorio'||v==='inicio'||v==='historico'||v==='acoes'||v==='painel')archive();
+  if(v==='liderancas')$('#leadBox').open=true;
+  $$('.tabs a').forEach(function(a){a.setAttribute('aria-current',a.id===TABS[v]?'page':'false')});
+  var at=TABS[v]&&$('#'+TABS[v]);if(at&&at.scrollIntoView)at.scrollIntoView({inline:'center',block:'nearest'});
+  if(v==='inicio')renderHome();
+  if(v==='relatorio'){$('#relPanel').classList.remove('collapsed');renderReportView()}
+  if(v==='historico')renderHist();
+  if(v==='acoes')renderAcoes();
+  if(v==='painel')renderPainel();
+  if(v==='config')renderCfg();
+  if(v==='inspecao')drawSigns();
+  window.scrollTo(0,0);
+}
+window.addEventListener('hashchange',route);
+
+loadCfg().then(function(){return Promise.all([load(),loadHist()])}).then(function(r){
+  state=r[0];renderAll();route();bootExtra();
+});
+})();
+</script>
+</body>
+</html>
